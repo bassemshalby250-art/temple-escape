@@ -1,188 +1,191 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html><html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TEMPLE RUN: GOLDEN HEIST — ARC 3D</title>
-    <script src="https://unpkg.com"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; height: 100%; overflow: hidden; background: #070503; color: #fef3c7; user-select: none; touch-action: none; }
-        canvas { display: block; width: 100%; height: 100%; }
-
-        /* Top HUD */
-        #hud {
-            position: fixed; inset: 0; pointer-events: none; z-index: 10;
-            padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
-        }
-        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .glass-pill {
-            background: linear-gradient(145deg, rgba(24, 18, 10, 0.88), rgba(10, 7, 4, 0.94));
-            border: 1px solid rgba(245, 158, 11, 0.55);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75), inset 0 0 10px rgba(245, 158, 11, 0.15);
-            backdrop-filter: blur(8px); padding: 9px 16px; border-radius: 14px;
-            display: flex; align-items: center; gap: 10px;
-        }
-        .score-val { font-size: 20px; font-weight: 900; color: #fde047; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
-        .coin-val { font-size: 18px; font-weight: 800; color: #fbbf24; }
-        .sub-label { font-size: 10px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; display: block; }
-
-        .powerup-bars { display: flex; gap: 8px; margin-top: 6px; }
-        .p-badge {
-            padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800;
-            background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: #00f0ff; display: none;
-        }
-
-        .right-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
-        .icon-btn {
-            width: 40px; height: 40px; border-radius: 12px;
-            background: rgba(24, 18, 10, 0.9); border: 1px solid #f59e0b; color: #fde047;
-            font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
-        .icon-btn:active { transform: scale(0.92); }
-
-        /* Touch Action Buttons (Guaranteed Responsive) */
-        #touch-buttons {
-            position: fixed; bottom: 18px; inset-inline: 18px;
-            display: flex; justify-content: space-between; align-items: flex-end;
-            pointer-events: none; z-index: 20;
-        }
-        .btn-group { display: flex; gap: 10px; pointer-events: auto; }
-        .ctrl-pad {
-            width: 58px; height: 58px; border-radius: 16px;
-            background: rgba(20, 15, 8, 0.82); border: 2px solid rgba(245, 158, 11, 0.65);
-            color: #fde047; font-size: 20px; font-weight: 900;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6); cursor: pointer;
-        }
-        .ctrl-pad span { font-size: 9px; letter-spacing: 0.5px; margin-top: 2px; color: #cbd5e1; }
-        .ctrl-pad:active { transform: scale(0.88); background: rgba(245, 158, 11, 0.4); }
-        .ctrl-pad.blast { border-color: #00f0ff; color: #00f0ff; box-shadow: 0 0 15px rgba(0, 240, 255, 0.35); }
-
-        /* Menus */
-        .overlay-screen {
-            position: fixed; inset: 0;
-            background: radial-gradient(circle at center, rgba(36, 24, 10, 0.93), rgba(6, 4, 2, 0.99));
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 20px; z-index: 30; overflow-y: auto;
-        }
-        .title-main {
-            font-size: 34px; font-weight: 900; letter-spacing: 3px;
-            background: linear-gradient(180deg, #fffbeb 0%, #f59e0b 55%, #92400e 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-transform: uppercase; margin-bottom: 4px;
-        }
-        .title-sub { font-size: 12px; letter-spacing: 4px; color: #38bdf8; font-weight: 800; margin-bottom: 16px; }
-
-        .heist-banner {
-            max-width: 440px; background: rgba(245, 158, 11, 0.1);
-            border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 12px;
-            padding: 12px 16px; font-size: 13px; color: #fef3c7; line-height: 1.5; margin-bottom: 16px;
-        }
-
-        /* Mode Switcher & Online ID */
-        .mode-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
-        .tab-btn {
-            padding: 10px 18px; border-radius: 10px; font-size: 12px; font-weight: 800;
-            background: rgba(255,255,255,0.06); border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #cbd5e1; cursor: pointer;
-        }
-        .tab-btn.active { background: rgba(245, 158, 11, 0.25); border-color: #f59e0b; color: #fde047; }
-
-        #online-box {
-            display: none; width: 100%; max-width: 400px;
-            background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(56, 189, 248, 0.5);
-            padding: 12px; border-radius: 12px; margin-bottom: 14px;
-        }
-        .id-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        #my-id-label { font-family: monospace; font-size: 15px; font-weight: 900; color: #fde047; user-select: text; }
-        .mini-btn {
-            background: #f59e0b; color: #000; border: none; padding: 6px 12px;
-            border-radius: 6px; font-weight: 800; font-size: 11px; cursor: pointer;
-        }
-        .join-bar { display: flex; gap: 8px; }
-        #friend-input {
-            flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
-            color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px;
-            text-transform: uppercase; user-select: text; touch-action: auto;
-        }
-        #join-btn { background: #38bdf8; color: #041019; border: none; padding: 0 16px; border-radius: 6px; font-weight: 900; cursor: pointer; }
-        #net-msg { font-size: 11px; color: #94a3b8; margin-top: 6px; }
-
-        /* Upgrades Shop */
-        .shop-row { display: flex; gap: 10px; margin-bottom: 18px; }
-        .upgrade-card {
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(245, 158, 11, 0.35);
-            padding: 10px 14px; border-radius: 10px; cursor: pointer; text-align: center;
-        }
-        .upgrade-card:active { transform: scale(0.95); }
-        .upgrade-card h5 { color: #fde047; font-size: 12px; margin-bottom: 3px; }
-        .upgrade-card span { font-size: 11px; color: #38bdf8; font-weight: 700; }
-
-        .play-btn {
-            background: linear-gradient(135deg, #f59e0b, #b45309);
-            border: 2px solid #fef08a; color: #090602; padding: 14px 42px;
-            font-size: 16px; font-weight: 900; letter-spacing: 2px; border-radius: 14px;
-            cursor: pointer; text-transform: uppercase; box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
-        }
-        .play-btn:active { transform: scale(0.95); }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TEMPLE ESCAPE: THE LOST KINGDOM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap');
+:root{--cyan:#65e8ff;--gold:#ffc76b;--panel:rgba(5,12,20,.78)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b10;color:#fff;font-family:Cairo,Arial,sans-serif}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.panel{background:var(--panel);border:1px solid rgba(101,232,255,.35);box-shadow:0 8px 30px #0008, inset 0 0 20px #65e8ff0c;backdrop-filter:blur(10px);border-radius:13px}
+#stats{position:absolute;top:16px;left:16px;width:225px;padding:12px 14px;direction:ltr}
+.brand{font-size:13px;letter-spacing:2px;color:var(--cyan);font-weight:900}
+.statrow{display:flex;justify-content:space-between;font-size:12px;margin:7px 0 4px;color:#dceaf0}
+.bar{height:8px;background:#26313b;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;transition:width .15s}
+#health{background:linear-gradient(90deg,#ff5b62,#ffb16b)}#stamina{background:linear-gradient(90deg,#29c9ff,#9bf5ff)}
+#crystals{position:absolute;top:16px;right:16px;padding:10px 17px;color:var(--gold);font-weight:800;direction:ltr}
+#objective{position:absolute;right:16px;top:76px;width:min(290px,45vw);padding:11px 14px;text-align:right}
+#objective strong{color:var(--gold);font-size:13px}#objective p{font-size:12px;line-height:1.6;margin:4px 0 0;color:#e5edf1}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:8px 15px;font-size:12px;white-space:nowrap;color:#d9eaf0}
+#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #b8f5ff;border-radius:50%;transform:translate(-50%,-50%);opacity:.7}
+#overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(ellipse at center,#152c35dd,#020609f5)}
+#dialog{width:min(650px,95vw);padding:30px 26px;border:1px solid #65e8ff55;border-radius:22px;background:linear-gradient(145deg,#0b1c27ee,#050b12f5);box-shadow:0 25px 90px #000b}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.2;margin:0 0 8px;color:#d9faff;text-shadow:0 0 24px #46dfff70}
+.subtitle{letter-spacing:4px;color:var(--gold);font-size:12px;font-weight:800;margin-bottom:18px}
+#story{color:#c6d8df;line-height:2;font-size:14px;margin:0 auto 20px;max-width:540px}
+button{font:800 15px Cairo,Arial;border:0;border-radius:30px;padding:12px 30px;background:linear-gradient(110deg,#9af2ff,#24a9d2);color:#04121a;cursor:pointer;box-shadow:0 0 28px #35cfff55}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#mobile{position:fixed;inset:auto 12px 15px;display:none;justify-content:space-between;z-index:10;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px;pointer-events:auto}.pad button,.act{padding:0;width:48px;height:48px;border-radius:12px;background:#092434cc;color:#baf6ff;border:1px solid #65e8ff77;box-shadow:none}
+.act{width:66px;height:66px;border-radius:50%;pointer-events:auto}
+#toast{position:fixed;left:50%;top:23%;transform:translateX(-50%);background:#06131de8;border:1px solid #ffc76b88;border-radius:12px;padding:10px 18px;z-index:12;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+@media(max-width:760px){#mobile{display:flex}#stats{width:170px;padding:8px 10px}#objective{top:145px;width:210px}#hint{bottom:155px;font-size:10px}}
+</style>
 </head>
 <body>
+<div id="hud">
+ <div id="stats" class="panel"><div class="brand">ARC // SURVIVAL SYSTEM</div>
+  <div class="statrow"><span>HEALTH</span><b id="hpText">100%</b></div><div class="bar"><div class="fill" id="health"></div></div>
+  <div class="statrow"><span>STAMINA</span><b id="stText">100%</b></div><div class="bar"><div class="fill" id="stamina"></div></div>
+ </div>
+ <div id="crystals" class="panel">✦ RELICS <span id="count">0 / 3</span></div>
+ <div id="objective" class="panel"><strong>المهمة الحالية</strong><p id="task">اجمع البلورات الثلاث وافتح بوابة الخروج.</p></div>
+ <div id="hint" class="panel">WASD حركة · SHIFT جري · SPACE قفز · E تفاعل · اسحب الماوس لتحريك الكاميرا</div>
+ <div id="crosshair"></div>
+</div>
+<div id="toast"></div>
+<div id="mobile">
+ <div class="pad">
+  <span></span><button data-key="KeyW">▲</button><span></span>
+  <button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button>
+ </div>
+ <button class="act" id="jumpBtn">قفز</button>
+</div>
+<div id="overlay"><div id="dialog">
+ <div class="subtitle">AN ANCIENT WORLD. ONE WAY OUT.</div>
+ <h1 id="screenTitle">TEMPLE ESCAPE<br>THE LOST KINGDOM</h1>
+ <p id="story">دخل ARC معبداً منسياً بحثاً عن أثر أسطوري. استيقظ حارس المعبد وبدأت الأطلال تنهار. اجمع البلورات الثلاث، تجنب الحارس والفخاخ، واهرب عبر البوابة قبل فوات الأوان.</p>
+ <button id="start">ابدأ المغامرة</button>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-    <div id="hud">
-        <div class="hud-top">
-            <div>
-                <div class="glass-pill">
-                    <div>
-                        <span class="sub-label">DISTANCE</span>
-                        <span class="score-val" id="dist-text">0m</span>
-                    </div>
-                    <div style="width:1px; height:28px; background:rgba(245,158,11,0.3);"></div>
-                    <div>
-                        <span class="sub-label">STOLEN GOLD</span>
-                        <span class="coin-val">🪙 <span id="gold-text">0</span></span>
-                    </div>
-                </div>
-                <div class="powerup-bars">
-                    <div class="p-badge" id="badge-magnet">🧲 MAGNET ACTIVE</div>
-                    <div class="p-badge" id="badge-shield" style="border-color:#fde047; color:#fde047;">🛡️ GOLDEN SHIELD</div>
-                </div>
-            </div>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x07151b);
+scene.fog=new THREE.FogExp2(0x07151b,.018);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+document.body.appendChild(renderer.domElement);
 
-            <div class="right-actions">
-                <button type="button" class="icon-btn" id="sound-btn">🔊</button>
-                <button type="button" class="icon-btn" id="pause-btn">❚❚</button>
-            </div>
-        </div>
-    </div>
+scene.add(new THREE.HemisphereLight(0x9bd8e6,0x182018,1.35));
+const sun=new THREE.DirectionalLight(0xffd39a,2.4);sun.position.set(-18,32,15);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;scene.add(sun);
+const blue=new THREE.PointLight(0x36cfff,2.2,28);blue.position.set(0,6,-12);scene.add(blue);
 
-    <!-- Guaranteed Working Touch & Click Buttons -->
-    <div id="touch-buttons">
-        <div class="btn-group">
-            <button type="button" class="ctrl-pad" id="act-left">◀<span>LEFT</span></button>
-            <button type="button" class="ctrl-pad" id="act-right">▶<span>RIGHT</span></button>
-        </div>
-        <div class="btn-group">
-            <button type="button" class="ctrl-pad blast" id="act-blast">⚡<span>BLAST</span></button>
-            <button type="button" class="ctrl-pad" id="act-slide">▼<span>SLIDE</span></button>
-            <button type="button" class="ctrl-pad" id="act-jump">▲<span>JUMP</span></button>
-        </div>
-    </div>
-
-    <!-- Main Menu / Heist Intro -->
-    <div class="overlay-screen" id="main-menu">
-        <div class="title-main" id="menu-title">TEMPLE RUN: GOLDEN HEIST</div>
-        <div class="title-sub">HERO: ARC // 3D ENDLESS ESCAPE</div>
-
-        <div class="heist-banner" id="menu-desc">
-            🏺 <b>ARC</b> just stole the <b>Sacred Golden Idol</b>! The ancient temple is collapsing and Shadow Guardians are chasing you. Swipe or tap buttons to dodge traps, blast obstacles, and collect gold!
-        </div>
-
-        <div class="mode-tabs">
-            <button type="button" class="tab-btn active" id="tab-solo">🗡️ SOLO RUN</button>
-            <button type="button" class="tab-btn" id="tab-online">🌐 ONLINE RACE (ID)</button>
-        </div>
-
-        <div id="online-box">
-            <div class="id-bar">
+const mat=(color,roughness=.85,metalness=0,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.2:0});
+const stone=mat(0x77715f),darkStone=mat(0x343b38),moss=mat(0x294b36),gold=mat(0xc58b3c,.35,.65,0x5c3108),glow=mat(0x35dfff,.2,.2,0x16bce8);
+function box(w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cylinder(rt,rb,h,material,x,y,z,n=10){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function tree(x,z,s=1){cylinder(.22*s,.42*s,3.5*s,mat(0x3c2b1e),x,1.75*s,z,7);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.8*s-i*.25,3.2*s,7),i%2?moss:mat(0x1d4935));c.position.set(x,(3.2+i*1.05)*s,z);c.castShadow=true;scene.add(c)}}
+const floor= new THREE.Mesh(new THREE.PlaneGeometry(120,120),mat(0x17251e));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
+// Main ancient path
+for(let z=10;z>-47;z-=2.2){box(5.4,.22,2,mat(z%4?0x655e50:0x82755d),0,.03,z)}
+// Temple walls and columns
+for(const side of [-1,1]){
+ box(1,8,58,darkStone,side*7,4,-18);
+ for(let z=7;z>-44;z-=8){cylinder(.72,.9,7,stone,side*5.2,3.5,z,12);cylinder(1.05,1.05,.55,gold,side*5.2,7.1,z,12);box(1.5,.5,1.5,stone,side*5.2,7.55,z)}
+}
+box(15,1,2,stone,0,8,-47);
+for(let i=0;i<55;i++){let x=(Math.random()-.5)*85,z=(Math.random()-.5)*95;if(Math.abs(x)<9&&z<12&&z>-48)continue;tree(x,z,.65+Math.random()*.8)}
+// Broken ruins and decorative torches
+for(let i=0;i<22;i++){let x=(Math.random()-.5)*30,z=-4-Math.random()*39;if(Math.abs(x)<4)continue;box(1.1,1.5+Math.random()*2,1.1,stone,x,.7,z).rotation.z=(Math.random()-.5)*.3}
+for(const x of [-4.2,4.2]){cylinder(.09,.12,1.8,darkStone,x,1,-7,8);const flame=new THREE.Mesh(new THREE.SphereGeometry(.22,10,10),new THREE.MeshBasicMaterial({color:0xffa43b}));flame.position.set(x,2,-7);scene.add(flame);const l=new THREE.PointLight(0xff8c35,2,10);l.position.set(x,2,-7);scene.add(l)}
+// Portal
+const portalGroup=new THREE.Group();portalGroup.position.set(0,0,-48);scene.add(portalGroup);
+for(const x of [-3.4,3.4]){const p=new THREE.Mesh(new THREE.BoxGeometry(1.2,8,1.5),stone);p.position.set(x,4,0);p.castShadow=true;portalGroup.add(p)}
+const lintel=new THREE.Mesh(new THREE.BoxGeometry(8,1.4,1.8),gold);lintel.position.y=8;portalGroup.add(lintel);
+const portal=new THREE.Mesh(new THREE.PlaneGeometry(5.5,6.5),new THREE.MeshBasicMaterial({color:0xffb84a,transparent:true,opacity:.35,side:THREE.DoubleSide}));portal.position.set(0,3.5,.1);portalGroup.add(portal);
+const portalLight=new THREE.PointLight(0xffa83a,3,16);portalLight.position.set(0,4,2);portalGroup.add(portalLight);
+// Character ARC, stylized but modeled from separate pieces
+const player=new THREE.Group();scene.add(player);
+const suit=mat(0x172a35,.4,.55),cyan=mat(0x19dfff,.25,.3,0x11bfe9),skin=mat(0x9caaab);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.75,5,10),suit);torso.position.y=1.25;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),darkStone);head.position.y=2.05;head.castShadow=true;player.add(head);
+const visor=new THREE.Mesh(new THREE.BoxGeometry(.43,.12,.12),cyan);visor.position.set(0,2.07,.25);player.add(visor);
+const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.22),darkStone);pack.position.set(0,1.35,-.38);player.add(pack);
+const core=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.08),cyan);core.position.set(0,1.4,-.51);player.add(core);
+for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.52,4,8),suit);arm.position.set(s*.55,1.35,0);arm.rotation.z=s*-.18;player.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.55,4,8),darkStone);leg.position.set(s*.2,.48,0);player.add(leg)}
+const lantern=new THREE.Mesh(new THREE.OctahedronGeometry(.18),cyan);lantern.position.set(.65,1.05,.2);player.add(lantern);
+const pLight=new THREE.PointLight(0x35dfff,1.5,9);pLight.position.set(.65,1.1,.2);player.add(pLight);
+player.position.set(0,0,8);
+// Relics
+const relics=[];
+for(const [x,z] of [[-3.3,-12],[3.4,-27],[0,-40]]){const g=new THREE.Group();g.position.set(x,1.2,z);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,1),glow);gem.castShadow=true;g.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.035,8,32),gold);ring.rotation.x=Math.PI/2;g.add(ring);const l=new THREE.PointLight(0x31dfff,2.5,8);g.add(l);scene.add(g);relics.push({g,got:false})}
+// Guardian
+const enemy=new THREE.Group();scene.add(enemy);enemy.position.set(0,0,-25);
+const enemyBody=new THREE.Mesh(new THREE.ConeGeometry(.8,2.5,7),mat(0x211b32,.45,.2,0x4c1768));enemyBody.position.y=1.25;enemy.add(enemyBody);
+const eyeMat=new THREE.MeshBasicMaterial({color:0xff365e});
+for(const x of [-.23,.23]){const e=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),eyeMat);e.position.set(x,1.75,.48);enemy.add(e)}
+const enemyAura=new THREE.PointLight(0x9b35ff,2,7);enemyAura.position.y=1.5;enemy.add(enemyAura);
+// Trap zones
+const traps=[{x:0,z:-18,r:1.45,used:false},{x:0,z:-34,r:1.4,used:false}];
+for(const t of traps){const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.12,24),mat(0x9b4e36,.5,.3));plate.position.set(t.x,.12,t.z);scene.add(plate);t.mesh=plate;for(let i=0;i<8;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.14,.55,5),gold);spike.position.set(t.x+Math.cos(i*Math.PI/4)*1.05,.38,t.z+Math.sin(i*Math.PI/4)*1.05);scene.add(spike)}}
+let active=false,ended=false,hp=100,stamina=100,collected=0,velocityY=0,onGround=true,camYaw=0,camPitch=.22;
+const keys={};let last=performance.now(),toastTimer=0;
+const $=id=>document.getElementById(id);
+function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;toastTimer=2}
+function updateHud(){$('health').style.width=hp+'%';$('hpText').textContent=Math.ceil(hp)+'%';$('stamina').style.width=stamina+'%';$('stText').textContent=Math.ceil(stamina)+'%';$('count').textContent=collected+' / 3'}
+function end(win){active=false;ended=true;$('screenTitle').innerHTML=win?'ESCAPE COMPLETE!':'MISSION FAILED';$('story').textContent=win?'نجح ARC في الهروب من المملكة المفقودة. لقد استعدت الآثار ونجوت من انهيار المعبد!':'انتهت طاقة ARC قبل الوصول إلى بوابة الخروج. حاول مرة أخرى!';$('start').textContent='العب مرة أخرى';$('overlay').style.display='flex';}
+function start(){if(ended){location.reload();return}active=true;$('overlay').style.display='none';renderer.domElement.requestPointerLock?.()}
+$('start').addEventListener('click',start);
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault();if(e.code==='Escape'&&active){active=false;$('overlay').style.display='flex';$('screenTitle').textContent='PAUSED';$('story').textContent='اللعبة متوقفة مؤقتاً. اضغط متابعة للعودة إلى المغامرة.';$('start').textContent='متابعة';}});
+addEventListener('keyup',e=>keys[e.code]=false);
+$('start').addEventListener('click',()=>{if(!ended&&$('screenTitle').textContent==='PAUSED'){$('screenTitle').innerHTML='TEMPLE ESCAPE<br>THE LOST KINGDOM';$('story').textContent='استمر في جمع البلورات والهروب من المعبد.';$('start').textContent='متابعة'}});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('jumpBtn').addEventListener('pointerdown',()=>{if(onGround){velocityY=8.5;onGround=false}});
+let dragging=false,px=0,py=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&document.pointerLockElement!==renderer.domElement){dragging=true;px=e.clientX;py=e.clientY}});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(document.pointerLockElement===renderer.domElement){camYaw-=e.movementX*.003;camPitch=THREE.MathUtils.clamp(camPitch+e.movementY*.002,-.1,.65)}else if(dragging){camYaw-=(e.clientX-px)*.006;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-py)*.003,-.1,.65);px=e.clientX;py=e.clientY}});
+renderer.domElement.addEventListener('click',()=>{if(active&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
+function movePlayer(dt){
+ let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ const moving=forward!==0||side!==0;const sprint=(keys.ShiftLeft||keys.ShiftRight)&&stamina>1&&moving;
+ const speed=sprint?9:5.3;
+ if(sprint)stamina=Math.max(0,stamina-28*dt);else stamina=Math.min(100,stamina+17*dt);
+ const dir=new THREE.Vector3(Math.sin(camYaw),0,Math.cos(camYaw));
+ const right=new THREE.Vector3(dir.z,0,-dir.x);
+ const v=dir.multiplyScalar(forward).add(right.multiplyScalar(side));
+ if(v.lengthSq()>0){v.normalize();player.position.addScaledVector(v,speed*dt);player.rotation.y=Math.atan2(v.x,v.z)}
+ if((keys.Space||keys.ArrowUp&&keys.ShiftLeft)&&onGround){velocityY=8.5;onGround=false}
+ velocityY-=22*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-5.5,5.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-51,12);
+ // stone obstacles collision
+ for(const z of [-18,-34]){if(Math.abs(player.position.z-z)<1.2&&Math.abs(player.position.x)<1.1&&player.position.y<.8){player.position.z+=player.position.z>z?2*dt:-2*dt}}
+ if(moving)torso.position.y=1.25+Math.sin(performance.now()*.014)*.045;
+}
+function updateCamera(dt){const target=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);const dist=7.5;const desired=new THREE.Vector3(target.x-Math.sin(camYaw)*dist*Math.cos(camPitch),target.y+2.5+Math.sin(camPitch)*dist,target.z-Math.cos(camYaw)*dist*Math.cos(camPitch));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target)}
+function damage(n){hp=Math.max(0,hp-n);updateHud();if(hp<=0)end(false)}
+function update(dt,time){
+ movePlayer(dt);updateCamera(dt);
+ relics.forEach((r,i)=>{if(!r.got){r.g.rotation.y+=dt*1.1;r.g.position.y=1.2+Math.sin(time*2+i)*.16;if(player.position.distanceTo(r.g.position)<1.5){r.got=true;scene.remove(r.g);collected++;updateHud();toast('تم جمع أثر قديم!');$('task').textContent=collected===3?'عد إلى البوابة الذهبية!':'ابحث عن البلورات المتبقية.'}}});
+ // Guardian follows once the player enters the temple
+ const distance=enemy.position.distanceTo(player.position);
+ if(player.position.z< -8&&distance>1.6){const d=player.position.clone().sub(enemy.position);d.y=0;d.normalize();enemy.position.addScaledVector(d,dt*(distance<12?2.8:1.4));enemy.lookAt(player.position.x,0,player.position.z)}
+ if(distance<1.8&&player.position.z< -8){damage(22*dt);toastTimer=Math.max(toastTimer,0)}
+ traps.forEach(t=>{if(!t.used&&Math.abs(player.position.z-t.z)<1.3&&Math.abs(player.position.x-t.x)<1.5){t.used=true;toast('فخ المعبد تفعّل! اقفز وتقدم بسرعة!');damage(12)}});
+ // Exit
+ if(collected===3){portal.material.opacity=.75;portalLight.intensity=5;if(player.position.distanceTo(new THREE.Vector3(0,0,-46))<3)end(true)}
+ // environmental collapse particles
+ if(player.position.z< -25){for(let i=0;i<2;i++){const debris=new THREE.Mesh(new THREE.BoxGeometry(.15,.15,.15),stone);debris.position.set((Math.random()-.5)*12,8+Math.random()*5,player.position.z-5-Math.random()*10);debris.userData.v=5+Math.random()*5;scene.add(debris);falling.push(debris)}}
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}
+ updateHud();
+}
+const falling=[];let spawnClock=0;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;const time=now/1000;
+ if(active&&!ended){update(dt,time);spawnClock+=dt;if(spawnClock>1.2&&player.position.z< -20){spawnClock=0;const d=new THREE.Mesh(new THREE.DodecahedronGeometry(.25),stone);d.position.set((Math.random()-.5)*9,9,player.position.z-4);d.userData.v=7;scene.add(d);falling.push(d)}}
+ for(let i=falling.length-1;i>=0;i--){const d=falling[i];d.position.y-=d.userData.v*dt;d.rotation.x+=dt;d.rotation.z+=dt;if(d.position.y<-.2){scene.remove(d);falling.splice(i,1)}else if(active&&d.position.distanceTo(player.position)<.8){damage(5);scene.remove(d);falling.splice(i,1)}}
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+camera.position.set(0,5,15);camera.lookAt(0,1,0);updateHud();
+</script>
+</body>
+</html>
