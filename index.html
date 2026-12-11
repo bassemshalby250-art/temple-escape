@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TEMPLE ESCAPE: ONLINE MULTIPLAYER — ARC 3D</title>
+    <script src="https://unpkg.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #060504; color: #f5efe6; user-select: none; touch-action: none; }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        /* HUD */
+        #hud {
+            position: fixed; inset: 0; pointer-events: none; z-index: 10;
+            padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .hud-panel {
+            background: linear-gradient(135deg, rgba(18, 14, 10, 0.88), rgba(10, 8, 6, 0.92));
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            backdrop-filter: blur(8px); padding: 9px 13px; border-radius: 10px;
+        }
+        .hero-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
+        .hero-title { font-weight: 800; letter-spacing: 1px; color: #f3c64f; font-size: 12px; }
+        .level-badge { font-size: 10px; color: #38bdf8; font-weight: 700; }
+
+        .bar-container { width: 135px; height: 7px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+        #hp-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #dc2626, #f59e0b); transition: width 0.2s; }
+        #stamina-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.1s; }
+
+        .online-badge {
+            pointer-events: auto; display: flex; align-items: center; gap: 6px;
+            font-size: 11px; color: #4ade80; font-weight: 700; cursor: pointer;
+        }
+        .right-cluster { display: flex; align-items: center; gap: 6px; }
+        .treasure-box { display: flex; align-items: center; gap: 5px; font-weight: 700; color: #f3c64f; font-size: 13px; }
+        #pause-btn-top {
+            pointer-events: auto; width: 34px; height: 34px; border-radius: 8px;
+            background: rgba(18, 14, 10, 0.9); border: 1px solid #d4af37; color: #f3c64f; font-weight: bold;
+        }
+
+        #interact-prompt {
+            position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 12, 8, 0.92); border: 1px solid #f3c64f; color: #f3c64f;
+            padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+            display: none; z-index: 15;
+        }
+
+        /* Mobile Controls */
+        #mobile-controls {
+            position: fixed; bottom: 18px; inset-inline: 18px;
+            display: flex; justify-content: space-between; align-items: flex-end;
+            pointer-events: none; z-index: 20;
+        }
+        #joystick-zone {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: rgba(212, 175, 55, 0.08); border: 2px solid rgba(212, 175, 55, 0.35);
+            position: relative; pointer-events: auto; display: flex; align-items: center; justify-content: center;
+        }
+        #joystick-knob {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: radial-gradient(circle, #f3c64f, #9a731c);
+            box-shadow: 0 0 15px rgba(243, 198, 79, 0.6); position: absolute; pointer-events: none;
+        }
+        .action-pad { position: relative; width: 160px; height: 150px; pointer-events: auto; }
+        .act-btn {
+            position: absolute; border-radius: 50%; background: rgba(18, 14, 10, 0.85);
+            border: 2px solid rgba(212, 175, 55, 0.65); color: #f3c64f;
+            font-weight: 800; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .act-btn:active { transform: scale(0.9); background: rgba(212, 175, 55, 0.35); }
+        #btn-jump { width: 62px; height: 62px; bottom: 0; right: 0; border-color: #38bdf8; color: #38bdf8; }
+        #btn-blast { width: 56px; height: 56px; bottom: 70px; right: 6px; border-color: #00f0ff; color: #00f0ff; }
+        #btn-slide { width: 52px; height: 52px; bottom: 4px; right: 72px; }
+        #btn-interact { width: 48px; height: 48px; bottom: 66px; right: 72px; border-color: #fbbf24; color: #fbbf24; }
+
+        /* Menus & Multiplayer Lobby */
+        .screen-overlay {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at center, rgba(24, 18, 11, 0.95), rgba(5, 4, 3, 0.99));
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 20px; z-index: 30; overflow-y: auto;
+        }
+        .game-logo {
+            font-size: 30px; font-weight: 900; letter-spacing: 3px;
+            background: linear-gradient(180deg, #fff3c4 0%, #d4af37 55%, #8c6218 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 4px; text-transform: uppercase;
+        }
+        .subtitle { font-size: 12px; letter-spacing: 3px; color: #38bdf8; margin-bottom: 16px; font-weight: 700; }
+
+        .multiplayer-box {
+            width: 100%; max-width: 360px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(56, 189, 248, 0.4); padding: 16px; border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .multiplayer-box h3 { font-size: 13px; color: #38bdf8; margin-bottom: 10px; letter-spacing: 1px; }
+        .id-display {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.5); border: 1px solid #d4af37;
+            padding: 8px 12px; border-radius: 8px; margin-bottom: 10px;
+        }
+        #my-id-text { font-family: monospace; font-size: 16px; font-weight: bold; color: #f3c64f; letter-spacing: 1px; }
+        .copy-btn {
+            background: #d4af37; color: #000; border: none; padding: 5px 10px;
+            border-radius: 6px; font-weight: 800; font-size: 11px; cursor: pointer;
+        }
+        .join-row { display: flex; gap: 8px; }
+        #friend-id-input {
+            flex: 1; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255,255,255,0.25);
+            color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 14px;
+            text-transform: uppercase; outline: none; user-select: text;
+        }
+        #connect-btn {
+            background: linear-gradient(135deg, #0284c7, #38bdf8); border: none;
+            color: #041019; font-weight: 800; padding: 0 16px; border-radius: 8px; cursor: pointer;
+        }
+        #conn-status { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+
+        .menu-buttons { display: flex; flex-direction: column; gap: 10px; width: 250px; }
+        .gold-btn {
+            background: linear-gradient(135deg, #d4af37, #9a731c);
+            border: 1px solid #fef08a; color: #090704; padding: 13px 20px;
+            font-size: 14px; font-weight: 800; letter-spacing: 1.5px; border-radius: 8px;
+            cursor: pointer; text-transform: uppercase;
+        }
+        .gold-btn.secondary { background: rgba(20, 16, 12, 0.9); color: #f3c64f; border: 1px solid rgba(212, 175, 55, 0.5); }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <div class="hud-top">
+            <div class="hud-panel">
+                <div class="hero-header">
+                    <span class="hero-title">ARC</span>
+                    <span class="level-badge" id="level-label">LVL 1: JUNGLE</span>
+                </div>
+                <div class="bar-container"><div id="hp-bar"></div></div>
+                <div class="bar-container" style="margin-bottom:0;"><div id="stamina-bar"></div></div>
+            </div>
+
+            <div class="hud-panel online-badge" id="hud-id-copy" title="Tap to copy your ID">
+                <span>🟢 ID:</span>
+                <span id="hud-my-id">...</span>
+            </div>
+
+            <div class="right-cluster">
+                <div class="hud-panel treasure-box">
+                    <span>🏺</span>
+                    <span id="treasure-count">0/5</span>
+                </div>
+                <button id="pause-btn-top">❚❚</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="interact-prompt">Tap [USE] to Activate</div>
+
+    <div id="mobile-controls">
+        <div id="joystick-zone"><div id="joystick-knob"></div></div>
+        <div class="action-pad">
+            <button class="act-btn" id="btn-interact">USE<br>[E]</button>
+            <button class="act-btn" id="btn-blast">⚡<br>BLAST</button>
+            <button class="act-btn" id="btn-slide">SLIDE</button>
+            <button class="act-btn" id="btn-jump">JUMP</button>
+        </div>
+    </div>
+
+    <!-- Main Menu with Multiplayer ID -->
+    <div class="screen-overlay" id="main-menu">
+        <div class="game-logo">TEMPLE ESCAPE</div>
+        <div class="subtitle">ONLINE MULTIPLAYER // ARC 3D</div>
+
+        <div class="multiplayer-box">
+            <h3>🌐 PLAY ONLINE WITH FRIENDS</h3>
+            <div class="id-display">
+                <span style="font-size:12px; color:#cbd5e1;">YOUR ID:</span>
+                <span id="my-id-text">GENERATING...</span>
+                <button class="copy-btn" id="copy-id-btn">COPY</button>
+            </div>
+            <div class="join-row">
+                <input type="text" id="friend-id-input" placeholder="Enter Friend ID (e.g. ARC-1234)" maxlength="12">
+                <button id="connect-btn">JOIN</button>
+            </div>
+            <div id="conn-status">Share your ID with a friend or enter theirs to play together!</div>
