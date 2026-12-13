@@ -5,35 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ARK RUNNER 3D</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07150f;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:none;user-select:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07150f;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:none;user-select:none}
 #game{position:fixed;inset:0}canvas{display:block}
 .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(145deg,#06150feF,#102a20eF);overflow:auto;z-index:2}
 .panel{width:min(900px,100%);max-height:96vh;overflow:auto;background:#0c211b;border:1px solid #b48b3d;border-radius:22px;padding:20px;box-shadow:0 18px 70px #000b}
-h1{font-size:clamp(34px,7vw,64px);margin:0;color:#f4ca68;letter-spacing:2px;text-shadow:0 4px 18px #000}
-.muted{color:#c5d4ca;line-height:1.7}
+h1{font-size:clamp(34px,7vw,64px);margin:0;color:#f4ca68;letter-spacing:2px;text-shadow:0 4px 18px #000}.muted{color:#c5d4ca;line-height:1.7}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.mode{background:#16372a;border:1px solid #4a6b50;border-radius:13px;color:#fff;padding:11px;text-align:right;min-height:76px;font:inherit;cursor:pointer}
-.mode.active{border:2px solid #f2c65e;background:#2b4a31}
-.mode b{display:block;color:#f4d27c;margin-bottom:4px}
-.levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.level{width:38px;height:36px;border:1px solid #63806a;border-radius:9px;background:#244532;color:white;cursor:pointer;font-weight:bold}
-.level.active{border:2px solid #f2c65e;background:#3e6e50}
-.level:disabled{opacity:.3;cursor:not-allowed}
-.primary,.secondary{border:0;border-radius:12px;padding:13px 22px;font:bold 17px Tahoma;cursor:pointer;margin-top:14px}
-.primary{background:linear-gradient(135deg,#f5d77e,#b77b25);color:#241a08}
-.secondary{background:#264434;color:white;border:1px solid #6b896c}
-#hud{display:none;position:fixed;inset:0;pointer-events:none;z-index:1}
-.stats{position:absolute;top:12px;left:12px;display:flex;gap:7px;flex-wrap:wrap}
-.pill{background:#07150edb;border:1px solid #c29a45;border-radius:12px;padding:8px 11px;font-weight:bold}
+.mode{background:#16372a;border:1px solid #4a6b50;border-radius:13px;color:#fff;padding:11px;text-align:right;min-height:76px;font:inherit;cursor:pointer}.mode.active{border:2px solid #f2c65e;background:#2b4a31}.mode b{display:block;color:#f4d27c;margin-bottom:4px}
+.levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.level{width:38px;height:36px;border:1px solid #63806a;border-radius:9px;background:#244532;color:white;cursor:pointer;font-weight:bold}.level.active{border:2px solid #f2c65e;background:#3e6e50}.level:disabled{opacity:.3;cursor:not-allowed}
+.primary,.secondary{border:0;border-radius:12px;padding:13px 22px;font:bold 17px Tahoma;cursor:pointer;margin-top:14px}.primary{background:linear-gradient(135deg,#f5d77e,#b77b25);color:#241a08}.secondary{background:#264434;color:white;border:1px solid #6b896c}
+#hud{display:none;position:fixed;inset:0;pointer-events:none;z-index:1}.stats{position:absolute;top:12px;left:12px;display:flex;gap:7px;flex-wrap:wrap}.pill{background:#07150edb;border:1px solid #c29a45;border-radius:12px;padding:8px 11px;font-weight:bold}
 #pause{position:absolute;right:12px;top:12px;pointer-events:auto;background:#07150edb;color:#fff;border:1px solid #c29a45;border-radius:12px;padding:9px 13px;font-weight:bold;cursor:pointer}
 #goal{position:absolute;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap}
 #toast{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:clamp(24px,5vw,44px);font-weight:bold;text-shadow:0 4px 14px #000;text-align:center;color:#f4d27c}
-#touch{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;pointer-events:auto}
-.group{display:flex;gap:10px}
-.key{width:60px;height:60px;border-radius:17px;background:#10281fe8;color:white;border:1px solid #e3bd61;font-size:24px;font-weight:bold;cursor:pointer}
-#result{display:none}
-.help{font-size:12px;color:#b7c9bd;margin-top:12px;line-height:1.8}
+#touch{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;pointer-events:auto}.group{display:flex;gap:10px}.key{width:60px;height:60px;border-radius:17px;background:#10281fe8;color:white;border:1px solid #e3bd61;font-size:24px;font-weight:bold;cursor:pointer}
+#result{display:none}.help{font-size:12px;color:#b7c9bd;margin-top:12px;line-height:1.8}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.mode{font-size:13px;min-height:70px}.key{width:54px;height:54px}#goal{top:104px;font-size:12px}}
 </style>
 </head>
@@ -49,239 +35,18 @@ h1{font-size:clamp(34px,7vw,64px);margin:0;color:#f4ca68;letter-spacing:2px;text
 <div id="touch"><div class="group"><button class="key" data-a="right">◀</button><button class="key" data-a="left">▶</button></div><div class="group"><button class="key" data-a="slide">↓</button><button class="key" data-a="jump">↑</button></div></div></div>
 <div class="overlay" id="result"><div class="panel" style="text-align:center"><h1 id="resultHead">انتهت الجولة</h1><p class="muted" id="resultBody"></p><button class="primary" id="retry">العب مرة أخرى</button> <button class="secondary" id="back">قائمة المودات</button></div></div>
 <div class="overlay" id="loading" style="z-index:5"><div class="panel" style="text-align:center"><h1>ARK RUNNER 3D</h1><p class="muted">جاري تجهيز العالم...</p></div></div>
-
 <script src="https://cloudflare.com"></script>
 <script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const modes=[
-  ['المطاردة','اهرب من الحارس لأطول مسافة.','distance'],
-  ['صياد الجواهر','اجمع الجواهر المطلوبة.','gems'],
-  ['سباق السرعة','أنهِ المسافة قبل انتهاء الوقت.','time'],
-  ['البقاء','اصمد بثلاث قلوب فقط.','survival'],
-  ['المتاهة','اجمع المفاتيح وافتح طريق الخروج.','maze'],
-  ['طريق النار','تفادى الحمم والعقبات.','fire'],
-  ['كنز الملك','اجمع صناديق الكنز والجواهر.','treasure'],
-  ['الجري المظلم','رؤية أقل وحارس أسرع.','dark']
-];
-let selected=0,level=1,unlocks=JSON.parse(localStorage.getItem('ark3d_unlocks')||'{}');
-let scene,camera,renderer,clock,player,guard,roadSegments=[],items=[];
-let running=false,paused=false,lane=0,targetLane=0,jumpT=0,slideT=0,score=0,gems=0,lives=3,distance=0,speed=18,timer=65,spawnTimer=0,elapsed=0,guardGap=7,keysCount=0,chestsCount=0;
-let audioCtx=null,swipeStart=null;
-const LANES=[-2.4,0,2.4];
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const modes=[['المطاردة','اهرب من الحارس لأطول مسافة.','distance'],['صياد الجواهر','اجمع الجواهر المطلوبة.','gems'],['سباق السرعة','أنهِ المسافة قبل انتهاء الوقت.','time'],['البقاء','اصمد بثلاث قلوب فقط.','survival'],['المتاهة','اجمع المفاتيح وافتح طريق الخروج.','maze'],['طريق النار','تفادى الحمم والعقبات.','fire'],['كنز الملك','اجمع صناديق الكنز والجواهر.','treasure'],['الجري المظلم','رؤية أقل وحارس أسرع.','dark']];
+let selected=0,level=1,unlocks=JSON.parse(localStorage.getItem('ark3d_unlocks')||'{}'),scene,camera,renderer,clock,player,guard,roadSegments=[],items=[],running=false,paused=false,lane=0,targetLane=0,jumpT=0,slideT=0,score=0,gems=0,lives=3,distance=0,speed=18,timer=65,spawnTimer=0,elapsed=0,guardGap=7,keysCount=0,chestsCount=0,audioCtx=null,swipeStart=null;
+const LANES=[-2.4,0,2.4],mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const materials={road:mat(0x756b55),road2:mat(0x665c49),line:mat(0xd7c28c),jungle:mat(0x245234),leaf:mat(0x347244),stone:mat(0x756e5d),gold:mat(0xffc928,.28,.65),gem:mat(0x35e6ee,.2,.45),ark:mat(0x121a24),pants:mat(0x20252c),skin:mat(0xc88f65),guard:mat(0x812e24),fire:mat(0xff4b16,.4),block:mat(0x8c785b),chest:mat(0x9a5d20,.35,.3)};
-
-function sound(f=600,d=.08){
-  try{
-    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.frequency.value=f;g.gain.setValueAtTime(.065,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
-    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);
-  }catch(e){}
-}
-function box(w,h,d,m,x,y,z,p=scene){
-  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
-  mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;p.add(mesh);return mesh;
-}
-function makeRunner(isG=false){
-  const g=new THREE.Group(),sh=isG?materials.guard:materials.ark;
-  box(.82,1,.42,sh,0,1.52,0,g);
-  const hd=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),materials.skin);hd.position.y=2.27;hd.castShadow=true;g.add(hd);
-  const hr=new THREE.Mesh(new THREE.SphereGeometry(.29,14,10),materials.ark);hr.scale.set(1,.62,1);hr.position.set(0,2.43,0);g.add(hr);
-  const limbs=[];
-  for(const s of[-1,1]){
-    const a=box(.22,.72,.23,sh,s*.55,1.52,0,g);a.geometry.translate(0,-.3,0);a.position.y=1.82;limbs.push(a);
-    const l=box(.28,.82,.3,materials.pants,s*.22,.55,0,g);l.geometry.translate(0,-.35,0);l.position.y=.9;limbs.push(l);
-  }
-  if(!isG){const lg=box(.25,.12,.025,materials.gold,0,1.62,-.225,g);lg.castShadow=false;}
-  g.userData.limbs=limbs;scene.add(g);return g;
-}
-function showToast(t){
-  const el=$('toast');el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',1600);
-}
-function renderMenu(){
-  const mB=$('modes');mB.innerHTML='';
-  modes.forEach((m,i)=>{
-    const b=document.createElement('button');b.className='mode'+(i===selected?' active':'');
-    b.innerHTML=`<b>${m[0]}</b>${m[1]}`;b.onclick=()=>{selected=i;level=1;renderMenu()};mB.appendChild(b);
-  });
-  const lB=$('levels');lB.innerHTML='';const max=unlocks[modes[selected][2]]||1;
-  for(let i=1;i<=10;i++){
-    const b=document.createElement('button');b.className='level'+(i===level?' active':'');
-    b.textContent=i;b.disabled=i>max;b.onclick=()=>{level=i;renderMenu()};lB.appendChild(b);
-  }
-}
-function init(){
-  try{
-    if(typeof THREE==='undefined')throw new Error('تعذر تحميل محرك 3D');
-    scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7a9);scene.fog=new THREE.Fog(0x91c7a9,35,125);
-    camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);camera.position.set(0,6.5,11);camera.lookAt(0,1,-4);
-    renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
-    renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-    renderer.outputEncoding=THREE.sRGBEncoding;$('game').appendChild(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0xe3f7ff,0x34452b,1.8));
-    const sun=new THREE.DirectionalLight(0xffe2ad,2.1);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-    for(let i=0;i<24;i++){
-      const seg=new THREE.Group();
-      box(8.4,.4,8,i%2?materials.road:materials.road2,0,-.2,0,seg);
-      box(.18,.42,8,materials.line,-1.2,-.19,0,seg);box(.18,.42,8,materials.line,1.2,-.19,0,seg);
-      box(28,.3,8,materials.jungle,-18.2,-.25,0,seg);box(28,.3,8,materials.jungle,18.2,-.25,0,seg);
-      if(i%2===0)for(const s of[-1,1]){
-        const tr=new THREE.Group();box(.65,3.4,.65,materials.stone,0,1.7,0,tr);box(2.7,2.1,2.7,materials.leaf,0,4.1,0,tr);
-        tr.position.set(s*(6.2+Math.random()*4.5),0,(Math.random()-.5)*4);seg.add(tr);
-      }
-      seg.position.z=-i*8;scene.add(seg);roadSegments.push(seg);
-    }
-    player=makeRunner(false);guard=makeRunner(true);clock=new THREE.Clock();
-function getGoal(){
-  const k=modes[selected][2];
-  if(k==='distance')return{done:distance>=200+level*100,text:`المسافة: ${Math.floor(distance)} / ${200+level*100} م`};
-  if(k==='gems')return{done:gems>=15+level*5,text:`الجواهر: ${gems} / ${15+level*5}`};
-  if(k==='time')return{done:distance>=250+level*80,text:`المسافة: ${Math.floor(distance)}/${250+level*80}م | الوقت: ${Math.ceil(timer)}ث`};
-  if(k==='survival')return{done:distance>=300+level*100,text:`البقاء: ${Math.floor(distance)} / ${300+level*100} م`};
-  if(k==='maze')return{done:keysCount>=3+Math.floor(level/2),text:`المفاتيح: ${keysCount} / ${3+Math.floor(level/2)}`};
-  if(k==='fire')return{done:distance>=250+level*90,text:`طريق النار: ${Math.floor(distance)} / ${250+level*90} م`};
-  if(k==='treasure')return{done:chestsCount>=4+level,text:`الكنوز: ${chestsCount} / ${4+level}`};
-  return{done:distance>=250+level*100,text:`الجري المظلم: ${Math.floor(distance)} / ${250+level*100} م`};
-}
-
-function startGame(){
-  items.forEach(it=>scene.remove(it.mesh));
-  items=[];
-  lane=0;targetLane=0;jumpT=0;slideT=0;score=0;gems=0;lives=3;distance=0;keysCount=0;chestsCount=0;
-  const k=modes[selected][2];
-  speed=17+level*1.1+(k==='dark'?3:0);
-  timer=50+level*5;
-  guardGap=k==='dark'?4.2:6.5;
-  player.position.set(0,0,0);
-  guard.position.set(0,0,guardGap);
-  if(k==='dark'){scene.background=new THREE.Color(0x091118);scene.fog=new THREE.Fog(0x091118,12,48);}
-  else if(k==='fire'){scene.background=new THREE.Color(0x3b150c);scene.fog=new THREE.Fog(0x3b150c,28,110);}
-  else{scene.background=new THREE.Color(0x91c7a9);scene.fog=new THREE.Fog(0x91c7a9,35,125);}
-  $('menu').style.display='none';
-  $('result').style.display='none';
-  $('hud').style.display='block';
-  paused=false;running=true;
-  $('pause').textContent='Ⅱ إيقاف';
-  showToast(modes[selected][0]);
-}
-
-function spawn(){
-  const k=modes[selected][2],z=-135,x=LANES[Math.floor(Math.random()*3)];
-  if(Math.random()<.44){
-    const hi=Math.random()>.55,fi=k==='fire'&&Math.random()>.4;
-    if(fi)items.push({mesh:box(1.9,.45,1.6,materials.fire,x,.22,z),type:'obs',act:'jump'});
-    else if(hi){
-      const m=new THREE.Group();
-      box(.25,2.6,.25,materials.stone,-.85,1.3,0,m);
-      box(.25,2.6,.25,materials.stone,.85,1.3,0,m);
-      box(2.1,.7,.5,materials.block,0,2.1,0,m);
-      m.position.set(x,0,z);scene.add(m);
-      items.push({mesh:m,type:'obs',act:'slide'});
-    }else items.push({mesh:box(1.8,1.1,1.1,materials.block,x,.55,z),type:'obs',act:'jump'});
-  }else{
-    let t='gem',mt=materials.gem;
-    if(k==='maze'&&Math.random()<.35){t='key';mt=materials.gold;}
-    else if(k==='treasure'&&Math.random()<.4){t='chest';mt=materials.chest;}
-    if(t==='chest')items.push({mesh:box(1.1,.8,.8,mt,x,.5,z),type:t});
-    else{
-      const m=new THREE.Mesh(new THREE.OctahedronGeometry(.42),mt);
-      m.position.set(x,1,z);scene.add(m);
-      items.push({mesh:m,type:t});
-    }
-  }
-}
-
-function act(a){
-  if(!running||paused)return;
-  if(a==='left'&&targetLane>-1){targetLane--;sound(520,.06);}
-  if(a==='right'&&targetLane<1){targetLane++;sound(520,.06);}
-  if(a==='jump'&&jumpT<=0){jumpT=.62;slideT=0;sound(740,.1);}
-  if(a==='slide'&&slideT<=0){slideT=.6;jumpT=0;sound(360,.1);}
-}
-
-function endRound(w){
-  running=false;
-  $('hud').style.display='none';
-  $('result').style.display='flex';
-  $('resultHead').textContent=w?'🎉 فزت بالمستوى!':'💥 انتهت الجولة';
-  $('resultBody').textContent=`النقاط: ${Math.floor(score)} | المسافة: ${Math.floor(distance)} م | الجواهر: ${gems}`;
-  if(w){
-    const k=modes[selected][2];
-    unlocks[k]=Math.min(10,Math.max(unlocks[k]||1,level+1));
-    localStorage.setItem('ark3d_unlocks',JSON.stringify(unlocks));
-    sound(880,.25);
-  }else sound(180,.3);
-  renderMenu();
-}
-
-function animate(){
-  requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.05);
-  if(!running||paused){renderer.render(scene,camera);return;}
-  elapsed+=dt;const mv=speed*dt;distance+=mv;score+=mv*2;speed+=dt*.15;
-  if(modes[selected][2]==='time'){timer-=dt;if(timer<=0)return endRound(false);}
-  roadSegments.forEach(s=>{s.position.z+=mv;if(s.position.z>12)s.position.z-=192;});
-  lane+=(targetLane-lane)*Math.min(1,dt*14);player.position.x=lane*2.4;
-  if(jumpT>0){jumpT-=dt;player.position.y=Math.sin((1-jumpT/.62)*Math.PI)*2.6;}else player.position.y=0;
-  if(slideT>0){slideT-=dt;player.scale.y=.52;}else player.scale.y=1;
-  const sw=Math.sin(elapsed*14)*.75;
-  player.userData.limbs[0].rotation.x=sw;player.userData.limbs[1].rotation.x=-sw;
-  player.userData.limbs[2].rotation.x=-sw;player.userData.limbs[3].rotation.x=sw;
-  guardGap=Math.min(8,guardGap+dt*.35);guard.position.x+=(player.position.x-guard.position.x)*Math.min(1,dt*6);
-  guard.position.z=guardGap;
-  guard.userData.limbs[0].rotation.x=-sw;guard.userData.limbs[1].rotation.x=sw;
-  guard.userData.limbs[2].rotation.x=swing;guard.userData.limbs[3].rotation.x=-sw;
-  spawnTimer-=dt;if(spawnTimer<=0){spawn();spawnTimer=Math.max(.45,1.15-speed*.02);}
-  for(let i=items.length-1;i>=0;i--){
-    const it=items[i];it.mesh.position.z+=mv;if(it.type!=='obs')it.mesh.rotation.y+=dt*3;
-    if(Math.abs(it.mesh.position.z-player.position.z)<.9&&Math.abs(it.mesh.position.x-player.position.x)<1.05){
-      if(it.type==='obs'){
-        const ok=(it.act==='jump'&&player.position.y>1.05)||(it.act==='slide'&&slideT>0);
-        if(!ok){
-          lives--;guardGap=2.2;sound(150,.2);showToast('انتبه! اصطدمت بعائق');
-          scene.remove(it.mesh);items.splice(i,1);if(lives<=0)return endRound(false);continue;
-        }
-      }else{
-        if(it.type==='gem'){gems++;score+=25;sound(920,.07);}
-        if(it.type==='key'){keysCount++;score+=100;sound(1050,.12);showToast('حصلت على مفتاح! 🔑');}
-        if(it.type==='chest'){chestsCount++;score+=150;sound(1100,.12);showToast('كنز رائع! 📦');}
-        scene.remove(it.mesh);items.splice(i,1);continue;
-      }
-    }
-    if(it.mesh.position.z>14){scene.remove(it.mesh);items.splice(i,1);}
-  }
-  const g=getGoal();$('score').textContent=`النقاط: ${Math.floor(score)}`;
-  $('gems').textContent=`💎 ${gems}`;$('life').textContent=`❤ ${lives}`;$('goal').textContent=g.text;
-  if(g.done)return endRound(true);renderer.render(scene,camera);
-}
-
-function bindEvents(){
-  $('start').onclick=startGame;$('retry').onclick=startGame;
-  $('back').onclick=()=>{$('result').style.display='none';$('menu').style.display='flex';};
-  $('pause').onclick=()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ استئناف':'Ⅱ إيقاف';};
-  window.addEventListener('keydown',e=>{
-    if(e.code==='ArrowLeft'||e.code==='KeyA')act('left');
-    if(e.code==='ArrowRight'||e.code==='KeyD')act('right');
-    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')act('jump');
-    if(e.code==='ArrowDown'||e.code==='KeyS')act('slide');
-    if(e.code==='Escape'&&running)$('pause').click();
-  });
-  document.querySelectorAll('.key').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();act(b.dataset.a);}));
-  window.addEventListener('touchstart',e=>{if(e.touches.length)swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
-  window.addEventListener('touchend',e=>{
-    if(!swipeStart||!e.changedTouches.length)return;
-    const dx=e.changedTouches[0].clientX-swipeStart.x,dy=e.changedTouches[0].clientY-swipeStart.y;
-    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>28)act(dx>0?'right':'left');
-    else if(Math.abs(dy)>28)act(dy<0?'jump':'slide');swipeStart=null;
-  },{passive:true});
-  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-}
-window.addEventListener('load',init);
-})();
-</script>
-</body>
-</html>
+function sound(f=600,d=.08){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.065,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+function box(w,h,d,m,x,y,z,p=scene){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;p.add(mesh);return mesh}
+function makeRunner(isG=false){const g=new THREE.Group(),sh=isG?materials.guard:materials.ark;box(.82,1,.42,sh,0,1.52,0,g);const hd=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),materials.skin);hd.position.y=2.27;hd.castShadow=true;g.add(hd);const hr=new THREE.Mesh(new THREE.SphereGeometry(.29,14,10),materials.ark);hr.scale.set(1,.62,1);hr.position.set(0,2.43,0);g.add(hr);const limbs=[];for(const s of[-1,1]){const a=box(.22,.72,.23,sh,s*.55,1.52,0,g);a.geometry.translate(0,-.3,0);a.position.y=1.82;limbs.push(a);const l=box(.28,.82,.3,materials.pants,s*.22,.55,0,g);l.geometry.translate(0,-.35,0);l.position.y=.9;limbs.push(l)}if(!isG){const lg=box(.25,.12,.025,materials.gold,0,1.62,-.225,g);lg.castShadow=false}g.userData.limbs=limbs;scene.add(g);return g}
+function showToast(t){const el=$('toast');el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',1600)}
+function renderMenu(){const mB=$('modes');mB.innerHTML='';modes.forEach((m,i)=>{const b=document.createElement('button');b.className='mode'+(i===selected?' active':'');b.innerHTML=`<b>${m[0]}</b>${m[1]}`;b.onclick=()=>{selected=i;level=1;renderMenu()};mB.appendChild(b)});const lB=$('levels');lB.innerHTML='';const max=unlocks[modes[selected][2]]||1;for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='level'+(i===level?' active':'');b.textContent=i;b.disabled=i>max;b.onclick=()=>{level=i;renderMenu()};lB.appendChild(b)}}
+function init(){try{if(typeof THREE==='undefined')throw new Error('تعذر تحميل محرك 3D');scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7a9);scene.fog=new THREE.Fog(0x91c7a9,35,125);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);camera.position.set(0,6.5,11);camera.lookAt(0,1,-4);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;$('game').appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xe3f7ff,0x34452b,1.8));const sun=new THREE.DirectionalLight(0xffe2ad,2.1);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);for(let i=0;i<24;i++){const seg=new THREE.Group();box(8.4,.4,8,i%2?materials.road:materials.road2,0,-.2,0,seg);box(.18,.42,8,materials.line,-1.2,-.19,0,seg);box(.18,.42,8,materials.line,1.2,-.19,0,seg);box(28,.3,8,materials.jungle,-18.2,-.25,0,seg);box(28,.3,8,materials.jungle,18.2,-.25,0,seg);if(i%2===0)for(const s of[-1,1]){const tr=new THREE.Group();box(.65,3.4,.65,materials.stone,0,1.7,0,tr);box(2.7,2.1,2.7,materials.leaf,0,4.1,0,tr);tr.position.set(s*(6.2+Math.random()*4.5),0,(Math.random()-.5)*4);seg.add(tr)}seg.position.z=-i*8;scene.add(seg);roadSegments.push(seg)}player=makeRunner(false);guard=makeRunner(true);clock=new THREE.Clock();renderMenu();bindEvents();renderer.render(scene,camera);$('loading').style.display='none';requestAnimationFrame(animate)}catch(e){$('loading').innerHTML=`<div class="panel" style="text-align:center"><h1>خطأ</h1><p class="muted">${e.message}</p></div>`}}
