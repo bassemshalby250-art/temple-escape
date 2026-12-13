@@ -1,395 +1,149 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Temple Escape: The Lost Kingdom</title>
-    <style>
-        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; margin: 0; padding: 0; }
-        body, html { width: 100%; height: 100%; overflow: hidden; background: #070709; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff; }
-        #game-canvas { width: 100%; height: 100%; display: block; }
-        
-        .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        .interactive { pointer-events: auto; }
-        
-        #main-menu {
-            position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(28,22,16,0.92) 0%, rgba(5,5,8,0.99) 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; z-index: 20; overflow-y: auto;
-        }
-        .subtitle { color: #d4af37; letter-spacing: 3px; font-size: 0.8rem; margin-bottom: 6px; font-weight: bold; }
-        h1 { font-size: clamp(1.6rem, 4.5vw, 3rem); color: #fff; text-shadow: 0 0 25px rgba(212, 175, 55, 0.7); margin-bottom: 15px; }
-        
-        .map-selector { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 820px; margin-bottom: 15px; }
-        .map-btn {
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.35); color: #eee;
-            padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.2s;
-        }
-        .map-btn.active { background: #d4af37; color: #000; font-weight: bold; border-color: #fff; box-shadow: 0 0 15px rgba(212,175,55,0.6); }
-        
-        .info-card {
-            background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px;
-            padding: 12px 20px; max-width: 620px; margin-bottom: 15px;
-        }
-        .info-card h3 { color: #d4af37; margin-bottom: 5px; font-size: 1.1rem; }
-        .info-card p { font-size: 0.85rem; color: #ccc; line-height: 1.4; }
-        .controls-hint { font-size: 0.78rem; color: #aaa; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #d4af37, #aa7c11); color: #000; border: none; padding: 13px 40px;
-            font-size: 1.15rem; font-weight: bold; border-radius: 30px; cursor: pointer; box-shadow: 0 5px 20px rgba(212,175,55,0.4);
-        }
-        .btn-primary:active { transform: scale(0.95); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Temple Escape: The Lost Kingdom</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;margin:0;padding:0}
+body,html{width:100%;height:100%;overflow:hidden;background:#050508;font-family:system-ui,-apple-system,sans-serif;color:#fff}
+#c{width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;pointer-events:none}
+.on{pointer-events:auto}
 
-        #hud { display: none; }
-        .top-bar { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
-        .stats-box { background: rgba(10, 12, 16, 0.82); border: 1px solid rgba(212,175,55,0.35); padding: 8px 12px; border-radius: 10px; }
-        .bar-wrap { width: 135px; height: 7px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; margin: 4px 0 6px; }
-        .bar-fill { height: 100%; transition: width 0.15s; }
-        #hp-bar { background: #2ecc71; width: 100%; }
-        #stamina-bar { background: #3498db; width: 100%; }
-        
-        .mission-badge {
-            background: rgba(10, 12, 16, 0.85); border: 1px solid #d4af37; padding: 7px 16px; border-radius: 20px;
-            text-align: center; font-size: 0.85rem;
-        }
-        .menu-toggle {
-            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: #fff;
-            padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
-        }
+/* شاشة التحميل */
+#loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1f180e 0%,#050508 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .6s ease}
+.l-ring{width:68px;height:68px;border:4px solid rgba(212,175,55,.18);border-top-color:#f1c40f;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:18px;box-shadow:0 0 25px rgba(241,196,15,.35)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.l-bar-bg{width:min(320px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin:12px 0 8px;border:1px solid rgba(212,175,55,.3)}
+.l-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#b7860b,#f1c40f);transition:width .1s}
 
-        #alert-msg {
-            position: absolute; top: 85px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.85); border: 1px solid #2ecc71; color: #2ecc71;
-            padding: 7px 18px; border-radius: 20px; font-weight: bold; display: none; white-space: nowrap; z-index: 10; font-size: 0.9rem;
-        }
+/* القائمة الرئيسية واختيار المابات */
+#menu{position:fixed;inset:0;background:radial-gradient(circle,#1e1810 0%,#050508 100%);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;z-index:20;overflow-y:auto}
+.sub{color:#d4af37;letter-spacing:2px;font-size:.8rem;margin-bottom:5px;font-weight:700}
+h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6);margin-bottom:12px}
+.grid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:780px;margin-bottom:12px}
+.mbtn{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.4);color:#eee;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.85rem;transition:.2s}
+.mbtn.act{background:#d4af37;color:#000;font-weight:700;border-color:#fff;box-shadow:0 0 12px rgba(212,175,55,.5)}
+.lbtn{width:34px;height:34px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;cursor:pointer;transition:.2s}
+.lbtn.act{background:#2ecc71;color:#000;border-color:#fff;box-shadow:0 0 10px rgba(46,204,113,.5)}
+.card{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 18px;max-width:600px;margin-bottom:14px}
+.card h3{color:#d4af37;margin-bottom:4px;font-size:1rem}
+.card p{font-size:.85rem;color:#ccc;line-height:1.4}
+.hint{font-size:.75rem;color:#999;margin-top:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:6px}
+.pbtn{background:linear-gradient(135deg,#f1c40f,#b7860b);color:#000;border:none;padding:12px 36px;font-size:1.1rem;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 4px 18px rgba(212,175,55,.45)}
+.pbtn:active{transform:scale(.95)}
 
-        #mobile-controls { position: absolute; inset: 0; pointer-events: none; }
-        #joystick-zone { position: absolute; bottom: 18px; left: 18px; width: 150px; height: 150px; pointer-events: auto; z-index: 5; }
-        #joystick-base {
-            position: absolute; width: 110px; height: 110px; border-radius: 50%;
-            background: rgba(255,255,255,0.12); border: 2px solid rgba(212,175,55,0.6);
-            top: 20px; left: 20px; display: flex; align-items: center; justify-content: center;
-        }
-        #joystick-stick {
-            width: 46px; height: 46px; border-radius: 50%; background: rgba(212,175,55,0.9);
-            box-shadow: 0 0 10px rgba(0,0,0,0.5); transform: translate(0px, 0px);
-        }
-        #camera-touch-zone { position: absolute; top: 65px; right: 0; width: 62%; height: calc(100% - 165px); pointer-events: auto; z-index: 4; }
-        
-        .action-buttons { position: absolute; bottom: 25px; right: 20px; display: flex; gap: 14px; pointer-events: auto; z-index: 5; }
-        .action-btn {
-            width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45);
-            background: rgba(15, 18, 25, 0.8); color: #fff; font-weight: bold; font-size: 0.9rem;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .action-btn:active { background: rgba(212,175,55,0.65); transform: scale(0.92); }
-
-        #end-screen {
-            position: absolute; inset: 0; background: rgba(5, 7, 10, 0.94);
-            display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 30; padding: 20px;
-        }
-        .end-buttons { display: flex; gap: 15px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
-        .btn-secondary {
-            background: rgba(255,255,255,0.1); color: #fff; border: 1px solid #d4af37;
-            padding: 11px 26px; font-size: 0.95rem; border-radius: 30px; cursor: pointer;
-        }
-
-        #danger-vignette {
-            position: absolute; inset: 0; pointer-events: none;
-            box-shadow: inset 0 0 80px rgba(231, 76, 60, 0); transition: box-shadow 0.2s;
-        }
-    </style>
-    <script src="https://cloudflare.com"></script>
+/* واجهة اللعب */
+#hud{display:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 15px;gap:8px;flex-wrap:wrap}
+.box{background:rgba(10,12,16,.82);border:1px solid rgba(212,175,55,.4);padding:8px 12px;border-radius:10px}
+.bw{width:130px;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin:3px 0 6px}
+.bf{height:100%;transition:width .12s}
+#hpb{background:#2ecc71;width:100%}
+#stb{background:#3498db;width:100%}
+.badge{background:rgba(10,12,16,.88);border:1px solid #d4af37;padding:7px 14px;border-radius:20px;text-align:center;font-size:.82rem}
+.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.82rem}
+#msg{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);border:1px solid #2ecc71;color:#2ecc71;padding:6px 16px;border-radius:20px;font-weight:700;font-size:.85rem;display:none;white-space:nowrap;z-index:10}
+#jz{position:fixed;bottom:18px;left:18px;width:145px;height:145px;pointer-events:auto;z-index:5}
+#jb{position:absolute;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(212,175,55,.65);top:19px;left:19px;display:flex;align-items:center;justify-content:center}
+#js{width:46px;height:46px;border-radius:50%;background:rgba(212,175,55,.92);box-shadow:0 0 10px rgba(0,0,0,.6)}
+#cz{position:fixed;top:60px;right:0;width:62%;height:calc(100% - 160px);pointer-events:auto;z-index:4}
+.acts{position:fixed;bottom:26px;right:20px;display:flex;gap:12px;pointer-events:auto;z-index:5}
+.abtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(15,18,25,.82);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.abtn:active{background:rgba(212,175,55,.7);transform:scale(.92)}
+#end{position:fixed;inset:0;background:rgba(5,7,10,.94);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:30;padding:20px}
+.ebtns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.sbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid #d4af37;padding:11px 24px;font-size:.95rem;border-radius:30px;cursor:pointer}
+#vig{position:fixed;inset:0;pointer-events:none;transition:box-shadow .2s}
+</style>
 </head>
-<body oncontextmenu="return false;">
+<body oncontextmenu="return false">
+<canvas id="c"></canvas>
+<div id="vig"></div>
 
-    <canvas id="game-canvas"></canvas>
-    <div id="danger-vignette"></div>
+<!-- شاشة التحميل -->
+<div id="loader">
+<div class="l-ring"></div>
+<div class="sub">LOADING ANCIENT REALMS</div>
+<h2 style="color:#fff;margin-bottom:6px">TEMPLE ESCAPE: THE LOST KINGDOM</h2>
+<div class="l-bar-bg"><div class="l-bar-fill" id="lfill"></div></div>
+<div id="lpct" style="color:#d4af37;font-weight:700;font-size:.9rem">0%</div>
+</div>
 
-    <div id="main-menu" class="interactive">
-        <div class="subtitle">EIGHT REALMS. EIGHTY LEVELS. ONE ESCAPE.</div>
-        <h1>TEMPLE ESCAPE: THE LOST KINGDOM</h1>
-        
-        <div class="map-selector" id="map-buttons"></div>
-        
-        <div class="info-card">
-            <h3 id="selected-map-title">1. المعبد الذهبي</h3>
-            <p id="selected-map-desc">10 مستويات متدرجة في قلب المملكة المفقودة. اجمع البلورات السماوية واهرب من الحارس القديم.</p>
-            <div class="controls-hint">
-                <strong>الموبايل:</strong> عصا التحكم (يسار) للحركة • اسحب الشاشة (يمين) للكاميرا • أزرار القفز والجري<br>
-                <strong>الكمبيوتر:</strong> WASD أو الأسهم للحركة • SHIFT للجري • SPACE للقفز • اسحب الماوس للكاميرا
-            </div>
-        </div>
+<!-- القائمة الرئيسية واختيار المابات -->
+<div id="menu" class="on">
+<div class="sub">8 REALMS • 80 LEVELS • ONE ESCAPE</div>
+<h1>TEMPLE ESCAPE: THE LOST KINGDOM</h1>
+<div class="grid" id="mgrid"></div>
+<div style="font-size:.82rem;color:#d4af37;margin-bottom:5px;font-weight:700">اختر المستوى داخل الماب (1 - 10):</div>
+<div class="grid" id="lgrid"></div>
+<div class="card">
+<h3 id="mtitle">1. المعبد الذهبي</h3>
+<p id="mdesc">قاعات ذهبية واسعة في قلب المملكة المفقودة. اجمع البلورات السماوية واهرب من الحارس.</p>
+<div class="hint"><b>الموبايل:</b> عصا التحكم (يسار) • اسحب الشاشة (يمين) للكاميرا • أزرار الجري والقفز<br><b>الكمبيوتر:</b> WASD أو الأسهم • SHIFT للجري • SPACE للقفز • اسحب الماوس للكاميرا</div>
+</div>
+<button class="pbtn" id="startBtn">ابدأ المغامرة</button>
+</div>
 
-        <button class="btn-primary" id="start-btn">ابدأ المغامرة</button>
-    </div>
+<!-- واجهة اللعب -->
+<div id="hud" class="ui">
+<div class="top">
+<div class="box">
+<div style="font-size:.8rem;color:#d4af37;font-weight:700">ARC // الصحة <span id="hpt">100%</span></div>
+<div class="bw"><div class="bf" id="hpb"></div></div>
+<div style="font-size:.75rem;color:#95a5a6">اللياقة <span id="stt">100%</span></div>
+<div class="bw"><div class="bf" id="stb"></div></div>
+</div>
+<div class="badge">
+<div id="mlvl" style="color:#d4af37;font-weight:700">MAP 1 / 8 • LEVEL 1 / 10</div>
+<div style="margin-top:3px">✦ RELICS: <span id="rcnt">0 / 3</span> &nbsp;|&nbsp; SCORE: <span id="sc">0</span></div>
+</div>
+<button class="tbtn on" id="menuBtn">المابات ☰</button>
+</div>
+<div id="msg">البوابة فُتحت! اتبع السهم الأخضر للهروب!</div>
+<div id="jz"><div id="jb"><div id="js"></div></div></div>
+<div id="cz"></div>
+<div class="acts">
+<button class="abtn" id="bsprint">جري</button>
+<button class="abtn" id="bjump">قفز</button>
+</div>
+</div>
 
-    <div id="hud" class="ui-layer">
-        <div class="top-bar">
-            <div class="stats-box">
-                <div style="font-size: 0.8rem; color: #d4af37; font-weight: bold;">ARC // الصحة <span id="hp-text">100%</span></div>
-                <div class="bar-wrap"><div class="bar-fill" id="hp-bar"></div></div>
-                <div style="font-size: 0.75rem; color: #7f8c8d;">اللياقة <span id="stamina-text">100%</span></div>
-                <div class="bar-wrap"><div class="bar-fill" id="stamina-bar"></div></div>
-            </div>
-
-            <div class="mission-badge">
-                <div id="hud-map-level" style="color: #d4af37; font-weight: bold;">MAP 1 / 8 • LEVEL 1 / 10</div>
-                <div style="margin-top: 3px;">✦ RELICS: <span id="relic-count">0 / 3</span> &nbsp;|&nbsp; SCORE: <span id="score-text">0</span></div>
-            </div>
-
-            <button class="menu-toggle interactive" id="open-menu-btn">المابات ☰</button>
-        </div>
-
-        <div id="alert-msg">البوابة فُتحت! اهرب نحو الضوء الأخضر!</div>
-
-        <div id="mobile-controls">
-            <div id="joystick-zone">
-                <div id="joystick-base"><div id="joystick-stick"></div></div>
-            </div>
-            <div id="camera-touch-zone"></div>
-            <div class="action-buttons">
-                <button class="action-btn" id="btn-sprint">جري</button>
-                <button class="action-btn" id="btn-jump">قفز</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="end-screen" class="interactive">
-        <div class="subtitle" id="end-subtitle">MISSION COMPLETE</div>
-        <h1 id="end-title">نجحت في الهروب!</h1>
-        <p style="font-size: 1.1rem; color: #ccc;">مجموع نقاطك الحالي: <span id="final-score" style="color:#d4af37; font-weight:bold;">0</span></p>
-        <div class="end-buttons">
-            <button class="btn-primary" id="next-level-btn">المستوى التالي</button>
-            <button class="btn-secondary" id="back-menu-btn">اختيار ماب آخر</button>
-        </div>
-    </div>
+<!-- شاشة النهاية -->
+<div id="end" class="on">
+<div class="sub" id="esub">MISSION COMPLETE</div>
+<h1 id="etitle">نجحت في الهروب!</h1>
+<p style="font-size:1.1rem;color:#ccc">مجموع نقاطك: <span id="fsc" style="color:#d4af37;font-weight:700">0</span></p>
+<div class="ebtns">
+<button class="pbtn" id="nextBtn">المستوى التالي</button>
+<button class="sbtn" id="backBtn">اختيار ماب أو مستوى</button>
+</div>
+</div>
 
 <script>
-(function() {
-    "use strict";
+(function(){
+"use strict";
+const MAPS=Array.of(
+{n:"1. المعبد الذهبي",d:"قاعات ذهبية واسعة في قلب المملكة المفقودة. اجمع البلورات السماوية واهرب.",f:"#4a3b22",w:"#9c7c44",fg:0x1e170d,l:0xffd584,cr:0x00ffff},
+{n:"2. كهوف الحمم",d:"ممرات بركانية مشتعلة تتطلب سرعة بديهة وحذراً من حراس النار.",f:"#2e1612",w:"#6e281b",fg:0x1c0805,l:0xff7043,cr:0x33ff99},
+{n:"3. أطلال الغابة",d:"معابد مهجورة تكسوها الأشجار والضباب الأخضر الكثيف.",f:"#1e3622",w:"#436647",fg:0x0d1a0f,l:0xa5d6a7,cr:0xffd700},
+{n:"4. القلعة الجليدية",d:"أرض متجمدة وحراس أسرع حركة. حافظ على لياقتك للجري.",f:"#223b4d",w:"#5c91b5",fg:0x0e1d29,l:0xb3e5fc,cr:0xff4081},
+{n:"5. صحراء الفراعنة",d:"متاهات رملية قديمة تحت حراسة تماثيل الحجر العملاقة.",f:"#59482a",w:"#b89758",fg:0x241c0f,l:0xffe082,cr:0x18ffff},
+{n:"6. مدينة السحاب",d:"أبراج شاهقة فوق السحب حيث الهدوء يسبق العاصفة.",f:"#37474f",w:"#78909c",fg:0x161d21,l:0xe0f7fa,cr:0xffab40},
+{n:"7. مستنقع الأرواح",d:"مياه راكدة وضباب بنفسجي يخفي خلفه حراساً لا يكلون.",f:"#241b30",w:"#513d6b",fg:0x100b17,l:0xce93d8,cr:0x69f0ae},
+{n:"8. عرش الظلال",d:"الاختبار النهائي في أعمق نقطة بالمملكة. هل ستنجو من الـ 10 مستويات؟",f:"#14111c",w:"#382b52",fg:0x07050c,l:0xb388ff,cr:0x00e5ff}
+);
 
-    const MAPS = new Array(
-        { name: "1. المعبد الذهبي", desc: "10 مستويات في قلب المملكة المفقودة. قاعات ذهبية واسعة يحرسها حراس قدامى.", floorColor: 0x3d311e, wallColor: 0x8a6d3b, fogColor: 0x1c160c, lightColor: 0xffd27d, crystalColor: 0x00ffff },
-    function init3DEngine() {
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.lastStepTime = 0;
-                this.lastHeartbeat = 0;
-            }
-            init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioCtx();
-                }
-                if (this.ctx.state === 'suspended') this.ctx.resume();
-            }
-            playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
-                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start();
-                osc.stop(this.ctx.currentTime + duration);
-            }
-            playStep(isSprinting) {
-                const now = performance.now();
-                const interval = isSprinting ? 250 : 390;
-                if (now - this.lastStepTime > interval) {
-                    this.lastStepTime = now;
-                    this.playTone(115, 'triangle', 0.08, 0.08, 55);
-                }
-            }
-            playJump() { this.playTone(230, 'sine', 0.25, 0.18, 540); }
-            playCrystal() {
-                this.playTone(587.33, 'sine', 0.15, 0.2);
-                setTimeout(() => this.playTone(880, 'sine', 0.3, 0.2), 100);
-            }
-            playPortalOpen() {
-                new Array(330, 440, 554, 659).forEach((f, i) => {
-                    setTimeout(() => this.playTone(f, 'triangle', 0.4, 0.16), i * 110);
-                });
-            }
-            playHit() { this.playTone(140, 'sawtooth', 0.35, 0.25, 45); }
-            playWin() {
-                new Array(523, 659, 783, 1046).forEach((f, i) => {
-                    setTimeout(() => this.playTone(f, 'sine', 0.35, 0.22), i * 120);
-                });
-            }
-            playDangerPulse() {
-                const now = performance.now();
-                if (now - this.lastHeartbeat > 580) {
-                    this.lastHeartbeat = now;
-                    this.playTone(75, 'sine', 0.18, 0.22, 40);
-                }
-            }
-        }
-        const sfx = new SoundEngine();
+let st={m:0,l:1,hp:100,stm:100,sc:Number(localStorage.getItem('te_sc'))||0,rc:0,rr:3,open:false,play:false,over:false,half:24};
 
-        const canvas = document.getElementById('game-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 180);
-
-        let levelGroup = new THREE.Group();
-        scene.add(levelGroup);
-
-        function createHeroMesh() {
-            const hero = new THREE.Group();
-            const armorMat = new THREE.MeshStandardMaterial({ color: 0x2980b9, roughness: 0.35, metalness: 0.65 });
-            const goldMat = new THREE.MeshStandardMaterial({ color: 0xf1c40f, roughness: 0.25, metalness: 0.85 });
-            const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5cba7, roughness: 0.6 });
-            const capeMat = new THREE.MeshStandardMaterial({ color: 0xc0392b, side: THREE.DoubleSide, roughness: 0.7 });
-
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.4), armorMat);
-            torso.position.y = 1.15;
-            torso.castShadow = true;
-            hero.add(torso);
-
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), skinMat);
-            head.position.y = 1.85;
-            head.castShadow = true;
-            hero.add(head);
-
-            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.48), goldMat);
-            visor.position.y = 2.02;
-            hero.add(visor);
-
-            const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 1.15), capeMat);
-            cape.position.set(0, 1.1, 0.25);
-            cape.rotation.x = 0.22;
-            hero.add(cape);
-
-            const legGeo = new THREE.BoxGeometry(0.24, 0.7, 0.24);
-            const leftLeg = new THREE.Mesh(legGeo, armorMat);
-            leftLeg.position.set(-0.2, 0.35, 0);
-            const rightLeg = new THREE.Mesh(legGeo, armorMat);
-            rightLeg.position.set(0.2, 0.35, 0);
-
-            const armGeo = new THREE.BoxGeometry(0.2, 0.7, 0.2);
-            const leftArm = new THREE.Mesh(armGeo, goldMat);
-            leftArm.position.set(-0.5, 1.15, 0);
-            const rightArm = new THREE.Mesh(armGeo, goldMat);
-            rightArm.position.set(0.5, 1.15, 0);
-
-            const heroLight = new THREE.PointLight(0xffeaa7, 0.8, 12);
-            heroLight.position.set(0, 2.5, 0);
-
-            hero.add(leftLeg, rightLeg, leftArm, rightArm, heroLight);
-            hero.userData = { leftLeg, rightLeg, leftArm, rightArm, cape };
-            return hero;
-        }
-
-        function createMonsterMesh() {
-            const monster = new THREE.Group();
-            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.6, metalness: 0.4 });
-            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e00 });
-            const hornMat = new THREE.MeshStandardMaterial({ color: 0x9e2a00, roughness: 0.35, metalness: 0.5 });
-
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 0.8), bodyMat);
-            torso.position.y = 1.45;
-            torso.castShadow = true;
-            monster.add(torso);
-
-            const shoulderGeo = new THREE.DodecahedronGeometry(0.45);
-            const leftShoulder = new THREE.Mesh(shoulderGeo, hornMat);
-            leftShoulder.position.set(-0.8, 2.0, 0);
-            const rightShoulder = new THREE.Mesh(shoulderGeo, hornMat);
-            rightShoulder.position.set(0.8, 2.0, 0);
-            monster.add(leftShoulder, rightShoulder);
-
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 0.7), bodyMat);
-            head.position.y = 2.5;
-            monster.add(head);
-
-            const hornGeo = new THREE.ConeGeometry(0.14, 0.75, 6);
-            const leftHorn = new THREE.Mesh(hornGeo, hornMat);
-            leftHorn.position.set(-0.35, 2.95, 0.1);
-            leftHorn.rotation.z = 0.4;
-            const rightHorn = new THREE.Mesh(hornGeo, hornMat);
-            rightHorn.position.set(0.35, 2.95, 0.1);
-            rightHorn.rotation.z = -0.4;
-            monster.add(leftHorn, rightHorn);
-
-            const eyeGeo = new THREE.SphereGeometry(0.1, 8, 8);
-            const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-            leftEye.position.set(-0.18, 2.55, -0.35);
-            const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-            rightEye.position.set(0.18, 2.55, -0.35);
-            monster.add(leftEye, rightEye);
-
-            const mLight = new THREE.PointLight(0xff2200, 0.9, 8);
-            mLight.position.set(0, 2.2, 0);
-            monster.add(mLight);
-
-            const legGeo = new THREE.BoxGeometry(0.4, 0.8, 0.4);
-            const leftLeg = new THREE.Mesh(legGeo, bodyMat);
-            leftLeg.position.set(-0.35, 0.4, 0);
-            const rightLeg = new THREE.Mesh(legGeo, bodyMat);
-            rightLeg.position.set(0.35, 0.4, 0);
-
-            const armGeo = new THREE.BoxGeometry(0.32, 1.2, 0.32);
-            const leftArm = new THREE.Mesh(armGeo, hornMat);
-            leftArm.position.set(-0.9, 1.3, -0.2);
-            leftArm.rotation.x = 0.5;
-            const rightArm = new THREE.Mesh(armGeo, hornMat);
-            rightArm.position.set(0.9, 1.3, -0.2);
-            rightArm.rotation.x = 0.5;
-
-            monster.add(leftLeg, rightLeg, leftArm, rightArm);
-            monster.userData = { leftLeg, rightLeg };
-            return monster;
-        }
-
-        const player = createHeroMesh();
-        scene.add(player);
-
-        let monsters = new Array();
-        let crystals = new Array();
-        let obstacles = new Array();
-        let portalMesh = null;
-        let portalLight = null;
-
-        function buildLevel(mapIdx, lvlIdx) {
-            while (levelGroup.children.length > 0) {
-                levelGroup.remove(levelGroup.children.at(0));
-            }
-            monsters = new Array();
-            crystals = new Array();
-            obstacles = new Array();
-
-            const mapData = MAPS.at(mapIdx);
-            scene.fog = new THREE.FogExp2(mapData.fogColor, 0.017);
-            renderer.setClearColor(mapData.fogColor);
-
-            const hemiLight = new THREE.HemisphereLight(mapData.lightColor, 0x111118, 0.65);
-            const dirLight = new THREE.DirectionalLight(mapData.lightColor, 1.25);
-            dirLight.position.set(25, 45, 25);
-            dirLight.castShadow = true;
-            levelGroup.add(hemiLight, dirLight);
-
-            const arenaSize = 42 + (lvlIdx * 4);
-            const half = arenaSize / 2;
-
-            const floor = new THREE.Mesh(
-                new THREE.PlaneGeometry(arenaSize, arenaSize),
-                new THREE.MeshStandardMaterial({ color: mapData.floorColor, roughness: 0.8, metalness: 0.1 })
-            );
-            floor.rotation.x = -Math.PI / 2;
-            floor.receiveShadow = true;
-            levelGroup.add(floor);
-
+const mg=document.getElementById('mgrid'),lg=document.getElementById('lgrid');
+MAPS.forEach((m,i)=>{
+const b=document.createElement('button');
+b.className='mbtn'+(i===0?' act':'');b.textContent=m.n;
+b.onclick=()=>{document.querySelectorAll('.mbtn').forEach(x=>x.classList.remove('act'));b.classList.add('act');st.m=i;document.getElementById('mtitle').textContent=m.n;document.getElementById('mdesc').textContent=m.d;};
+mg.appendChild(b);
+});
+for(let i=1;i<=10;i++){
+const b=document.createElement('button');
+b.className='lbtn'+(i===1?' act':'');b.textContent=i;
