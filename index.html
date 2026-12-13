@@ -11,14 +11,12 @@ body,html{width:100%;height:100%;overflow:hidden;background:#050508;font-family:
 .ui{position:fixed;inset:0;pointer-events:none}
 .on{pointer-events:auto}
 
-/* شاشة التحميل */
-#loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1f180e 0%,#050508 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .6s ease}
-.l-ring{width:68px;height:68px;border:4px solid rgba(212,175,55,.18);border-top-color:#f1c40f;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:18px;box-shadow:0 0 25px rgba(241,196,15,.35)}
+#loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1f180e 0%,#050508 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .5s ease}
+.l-ring{width:64px;height:64px;border:4px solid rgba(212,175,55,.2);border-top-color:#f1c40f;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px;box-shadow:0 0 25px rgba(241,196,15,.35)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.l-bar-bg{width:min(320px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin:12px 0 8px;border:1px solid rgba(212,175,55,.3)}
-.l-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#b7860b,#f1c40f);transition:width .1s}
+.l-bar-bg{width:min(300px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin:12px 0 8px;border:1px solid rgba(212,175,55,.3)}
+.l-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#b7860b,#f1c40f);transition:width .08s}
 
-/* القائمة الرئيسية واختيار المابات */
 #menu{position:fixed;inset:0;background:radial-gradient(circle,#1e1810 0%,#050508 100%);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;z-index:20;overflow-y:auto}
 .sub{color:#d4af37;letter-spacing:2px;font-size:.8rem;margin-bottom:5px;font-weight:700}
 h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6);margin-bottom:12px}
@@ -34,7 +32,6 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 .pbtn{background:linear-gradient(135deg,#f1c40f,#b7860b);color:#000;border:none;padding:12px 36px;font-size:1.1rem;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 4px 18px rgba(212,175,55,.45)}
 .pbtn:active{transform:scale(.95)}
 
-/* واجهة اللعب */
 #hud{display:none}
 .top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 15px;gap:8px;flex-wrap:wrap}
 .box{background:rgba(10,12,16,.82);border:1px solid rgba(212,175,55,.4);padding:8px 12px;border-radius:10px}
@@ -57,12 +54,12 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 .sbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid #d4af37;padding:11px 24px;font-size:.95rem;border-radius:30px;cursor:pointer}
 #vig{position:fixed;inset:0;pointer-events:none;transition:box-shadow .2s}
 </style>
+<script src="https://unpkg.com"></script>
 </head>
 <body oncontextmenu="return false">
 <canvas id="c"></canvas>
 <div id="vig"></div>
 
-<!-- شاشة التحميل -->
 <div id="loader">
 <div class="l-ring"></div>
 <div class="sub">LOADING ANCIENT REALMS</div>
@@ -71,7 +68,6 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 <div id="lpct" style="color:#d4af37;font-weight:700;font-size:.9rem">0%</div>
 </div>
 
-<!-- القائمة الرئيسية واختيار المابات -->
 <div id="menu" class="on">
 <div class="sub">8 REALMS • 80 LEVELS • ONE ESCAPE</div>
 <h1>TEMPLE ESCAPE: THE LOST KINGDOM</h1>
@@ -86,7 +82,6 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 <button class="pbtn" id="startBtn">ابدأ المغامرة</button>
 </div>
 
-<!-- واجهة اللعب -->
 <div id="hud" class="ui">
 <div class="top">
 <div class="box">
@@ -110,7 +105,6 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 </div>
 </div>
 
-<!-- شاشة النهاية -->
 <div id="end" class="on">
 <div class="sub" id="esub">MISSION COMPLETE</div>
 <h1 id="etitle">نجحت في الهروب!</h1>
