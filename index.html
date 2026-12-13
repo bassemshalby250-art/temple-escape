@@ -54,7 +54,6 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 .sbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid #d4af37;padding:11px 24px;font-size:.95rem;border-radius:30px;cursor:pointer}
 #vig{position:fixed;inset:0;pointer-events:none;transition:box-shadow .2s}
 </style>
-<script src="https://unpkg.com"></script>
 </head>
 <body oncontextmenu="return false">
 <canvas id="c"></canvas>
@@ -141,3 +140,9 @@ mg.appendChild(b);
 for(let i=1;i<=10;i++){
 const b=document.createElement('button');
 b.className='lbtn'+(i===1?' act':'');b.textContent=i;
+b.onclick=()=>{document.querySelectorAll('.lbtn').forEach(x=>x.classList.remove('act'));b.classList.add('act');st.l=i;};
+lg.appendChild(b);
+}
+
+let libReady=false,pct=0;
+const scTag=document.createElement('script');
