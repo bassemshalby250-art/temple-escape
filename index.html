@@ -11,44 +11,42 @@ body,html{width:100%;height:100%;overflow:hidden;background:#050508;font-family:
 .ui{position:fixed;inset:0;pointer-events:none}
 .on{pointer-events:auto}
 
-#loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1f180e 0%,#050508 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .5s ease}
-.l-ring{width:64px;height:64px;border:4px solid rgba(212,175,55,.2);border-top-color:#f1c40f;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px;box-shadow:0 0 25px rgba(241,196,15,.35)}
+#loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1f180e 0%,#050508 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .4s ease}
+.l-ring{width:60px;height:60px;border:4px solid rgba(212,175,55,.2);border-top-color:#f1c40f;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:14px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.l-bar-bg{width:min(300px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin:12px 0 8px;border:1px solid rgba(212,175,55,.3)}
-.l-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#b7860b,#f1c40f);transition:width .08s}
+.l-bar-bg{width:min(280px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin:10px 0 6px;border:1px solid rgba(212,175,55,.3)}
+.l-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#b7860b,#f1c40f)}
 
 #menu{position:fixed;inset:0;background:radial-gradient(circle,#1e1810 0%,#050508 100%);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;z-index:20;overflow-y:auto}
 .sub{color:#d4af37;letter-spacing:2px;font-size:.8rem;margin-bottom:5px;font-weight:700}
-h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6);margin-bottom:12px}
-.grid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:780px;margin-bottom:12px}
-.mbtn{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.4);color:#eee;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.85rem;transition:.2s}
-.mbtn.act{background:#d4af37;color:#000;font-weight:700;border-color:#fff;box-shadow:0 0 12px rgba(212,175,55,.5)}
-.lbtn{width:34px;height:34px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;cursor:pointer;transition:.2s}
-.lbtn.act{background:#2ecc71;color:#000;border-color:#fff;box-shadow:0 0 10px rgba(46,204,113,.5)}
-.card{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 18px;max-width:600px;margin-bottom:14px}
+h1{font-size:clamp(1.4rem,4.5vw,2.5rem);text-shadow:0 0 20px rgba(212,175,55,.6);margin-bottom:12px}
+.grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:780px;margin-bottom:12px}
+.mbtn{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.4);color:#eee;padding:7px 11px;border-radius:8px;cursor:pointer;font-size:.82rem}
+.mbtn.act{background:#d4af37;color:#000;font-weight:700;border-color:#fff}
+.lbtn{width:32px;height:32px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;cursor:pointer}
+.lbtn.act{background:#2ecc71;color:#000;border-color:#fff}
+.card{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 16px;max-width:580px;margin-bottom:14px}
 .card h3{color:#d4af37;margin-bottom:4px;font-size:1rem}
-.card p{font-size:.85rem;color:#ccc;line-height:1.4}
-.hint{font-size:.75rem;color:#999;margin-top:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:6px}
-.pbtn{background:linear-gradient(135deg,#f1c40f,#b7860b);color:#000;border:none;padding:12px 36px;font-size:1.1rem;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 4px 18px rgba(212,175,55,.45)}
-.pbtn:active{transform:scale(.95)}
+.card p{font-size:.82rem;color:#ccc;line-height:1.4}
+.hint{font-size:.74rem;color:#999;margin-top:6px;border-top:1px solid rgba(255,255,255,.1);padding-top:5px}
+.pbtn{background:linear-gradient(135deg,#f1c40f,#b7860b);color:#000;border:none;padding:12px 34px;font-size:1.05rem;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 4px 18px rgba(212,175,55,.45)}
 
 #hud{display:none}
 .top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 15px;gap:8px;flex-wrap:wrap}
 .box{background:rgba(10,12,16,.82);border:1px solid rgba(212,175,55,.4);padding:8px 12px;border-radius:10px}
-.bw{width:130px;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin:3px 0 6px}
-.bf{height:100%;transition:width .12s}
+.bw{width:125px;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin:3px 0 6px}
+.bf{height:100%;transition:width .1s}
 #hpb{background:#2ecc71;width:100%}
 #stb{background:#3498db;width:100%}
-.badge{background:rgba(10,12,16,.88);border:1px solid #d4af37;padding:7px 14px;border-radius:20px;text-align:center;font-size:.82rem}
-.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.82rem}
+.badge{background:rgba(10,12,16,.88);border:1px solid #d4af37;padding:7px 14px;border-radius:20px;text-align:center;font-size:.8rem}
+.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.8rem}
 #msg{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);border:1px solid #2ecc71;color:#2ecc71;padding:6px 16px;border-radius:20px;font-weight:700;font-size:.85rem;display:none;white-space:nowrap;z-index:10}
-#jz{position:fixed;bottom:18px;left:18px;width:145px;height:145px;pointer-events:auto;z-index:5}
-#jb{position:absolute;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(212,175,55,.65);top:19px;left:19px;display:flex;align-items:center;justify-content:center}
-#js{width:46px;height:46px;border-radius:50%;background:rgba(212,175,55,.92);box-shadow:0 0 10px rgba(0,0,0,.6)}
+#jz{position:fixed;bottom:18px;left:18px;width:140px;height:140px;pointer-events:auto;z-index:5}
+#jb{position:absolute;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(212,175,55,.65);top:18px;left:18px;display:flex;align-items:center;justify-content:center}
+#js{width:44px;height:44px;border-radius:50%;background:rgba(212,175,55,.92)}
 #cz{position:fixed;top:60px;right:0;width:62%;height:calc(100% - 160px);pointer-events:auto;z-index:4}
-.acts{position:fixed;bottom:26px;right:20px;display:flex;gap:12px;pointer-events:auto;z-index:5}
-.abtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(15,18,25,.82);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center}
-.abtn:active{background:rgba(212,175,55,.7);transform:scale(.92)}
+.acts{position:fixed;bottom:24px;right:18px;display:flex;gap:12px;pointer-events:auto;z-index:5}
+.abtn{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(15,18,25,.82);color:#fff;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}
 #end{position:fixed;inset:0;background:rgba(5,7,10,.94);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:30;padding:20px}
 .ebtns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;justify-content:center}
 .sbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid #d4af37;padding:11px 24px;font-size:.95rem;border-radius:30px;cursor:pointer}
@@ -71,12 +69,12 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 <div class="sub">8 REALMS • 80 LEVELS • ONE ESCAPE</div>
 <h1>TEMPLE ESCAPE: THE LOST KINGDOM</h1>
 <div class="grid" id="mgrid"></div>
-<div style="font-size:.82rem;color:#d4af37;margin-bottom:5px;font-weight:700">اختر المستوى داخل الماب (1 - 10):</div>
+<div style="font-size:.8rem;color:#d4af37;margin-bottom:5px;font-weight:700">اختر المستوى داخل الماب (1 - 10):</div>
 <div class="grid" id="lgrid"></div>
 <div class="card">
 <h3 id="mtitle">1. المعبد الذهبي</h3>
 <p id="mdesc">قاعات ذهبية واسعة في قلب المملكة المفقودة. اجمع البلورات السماوية واهرب من الحارس.</p>
-<div class="hint"><b>الموبايل:</b> عصا التحكم (يسار) • اسحب الشاشة (يمين) للكاميرا • أزرار الجري والقفز<br><b>الكمبيوتر:</b> WASD أو الأسهم • SHIFT للجري • SPACE للقفز • اسحب الماوس للكاميرا</div>
+<div class="hint"><b>الموبايل:</b> عصا التحكم (يسار) • اسحب الشاشة (يمين) لتدوير الكاميرا • أزرار الجري والقفز<br><b>الكمبيوتر:</b> WASD أو الأسهم • SHIFT للجري • SPACE للقفز • اسحب الماوس للكاميرا</div>
 </div>
 <button class="pbtn" id="startBtn">ابدأ المغامرة</button>
 </div>
@@ -118,17 +116,17 @@ h1{font-size:clamp(1.5rem,4.5vw,2.6rem);text-shadow:0 0 20px rgba(212,175,55,.6)
 (function(){
 "use strict";
 const MAPS=Array.of(
-{n:"1. المعبد الذهبي",d:"قاعات ذهبية واسعة في قلب المملكة المفقودة. اجمع البلورات السماوية واهرب.",f:"#4a3b22",w:"#9c7c44",fg:0x1e170d,l:0xffd584,cr:0x00ffff},
-{n:"2. كهوف الحمم",d:"ممرات بركانية مشتعلة تتطلب سرعة بديهة وحذراً من حراس النار.",f:"#2e1612",w:"#6e281b",fg:0x1c0805,l:0xff7043,cr:0x33ff99},
-{n:"3. أطلال الغابة",d:"معابد مهجورة تكسوها الأشجار والضباب الأخضر الكثيف.",f:"#1e3622",w:"#436647",fg:0x0d1a0f,l:0xa5d6a7,cr:0xffd700},
-{n:"4. القلعة الجليدية",d:"أرض متجمدة وحراس أسرع حركة. حافظ على لياقتك للجري.",f:"#223b4d",w:"#5c91b5",fg:0x0e1d29,l:0xb3e5fc,cr:0xff4081},
-{n:"5. صحراء الفراعنة",d:"متاهات رملية قديمة تحت حراسة تماثيل الحجر العملاقة.",f:"#59482a",w:"#b89758",fg:0x241c0f,l:0xffe082,cr:0x18ffff},
-{n:"6. مدينة السحاب",d:"أبراج شاهقة فوق السحب حيث الهدوء يسبق العاصفة.",f:"#37474f",w:"#78909c",fg:0x161d21,l:0xe0f7fa,cr:0xffab40},
-{n:"7. مستنقع الأرواح",d:"مياه راكدة وضباب بنفسجي يخفي خلفه حراساً لا يكلون.",f:"#241b30",w:"#513d6b",fg:0x100b17,l:0xce93d8,cr:0x69f0ae},
-{n:"8. عرش الظلال",d:"الاختبار النهائي في أعمق نقطة بالمملكة. هل ستنجو من الـ 10 مستويات؟",f:"#14111c",w:"#382b52",fg:0x07050c,l:0xb388ff,cr:0x00e5ff}
+{n:"1. المعبد الذهبي",d:"قاعات ذهبية واسعة في قلب المملكة المفقودة. اجمع البلورات السماوية واهرب.",bg:"#1a140b",fl:"#3d2f1b",wl:"#9c7c44",cr:"#00ffff"},
+{n:"2. كهوف الحمم",d:"ممرات بركانية مشتعلة تتطلب سرعة بديهة وحذراً من حراس النار.",bg:"#1a0805",fl:"#2e1410",wl:"#8c2d19",cr:"#33ff99"},
+{n:"3. أطلال الغابة",d:"معابد مهجورة تكسوها الأشجار والضباب الأخضر الكثيف.",bg:"#0b170d",fl:"#1a2e1d",wl:"#436647",cr:"#ffd700"},
+{n:"4. القلعة الجليدية",d:"أرض متجمدة وحراس أسرع حركة. حافظ على لياقتك للجري.",bg:"#0c1924",fl:"#1c3242",wl:"#5c91b5",cr:"#ff4081"},
+{n:"5. صحراء الفراعنة",d:"متاهات رملية قديمة تحت حراسة تماثيل الحجر العملاقة.",bg:"#21190c",fl:"#4d3d22",wl:"#b89758",cr:"#18ffff"},
+{n:"6. مدينة السحاب",d:"أبراج شاهقة فوق السحب حيث الهدوء يسبق العاصفة.",bg:"#141b1f",fl:"#2c3940",wl:"#78909c",cr:"#ffab40"},
+{n:"7. مستنقع الأرواح",d:"مياه راكدة وضباب بنفسجي يخفي خلفه حراساً لا يكلون.",bg:"#0e0914",fl:"#21182b",wl:"#513d6b",cr:"#69f0ae"},
+{n:"8. عرش الظلال",d:"الاختبار النهائي في أعمق نقطة بالمملكة. هل ستنجو من الـ 10 مستويات؟",bg:"#07050c",fl:"#14111c",wl:"#423261",cr:"#00e5ff"}
 );
 
-let st={m:0,l:1,hp:100,stm:100,sc:Number(localStorage.getItem('te_sc'))||0,rc:0,rr:3,open:false,play:false,over:false,half:24};
+let st={m:0,l:1,hp:100,stm:100,sc:Number(localStorage.getItem('te_sc'))||0,rc:0,rr:3,open:false,play:false,over:false,half:450};
 
 const mg=document.getElementById('mgrid'),lg=document.getElementById('lgrid');
 MAPS.forEach((m,i)=>{
@@ -144,5 +142,81 @@ b.onclick=()=>{document.querySelectorAll('.lbtn').forEach(x=>x.classList.remove(
 lg.appendChild(b);
 }
 
-let libReady=false,pct=0;
-const scTag=document.createElement('script');
+let pct=0;
+const ltTimer=setInterval(()=>{
+pct+=8;
+if(pct>=100){
+pct=100;clearInterval(ltTimer);
+document.getElementById('lfill').style.width='100%';
+document.getElementById('lpct').textContent='100%';
+setTimeout(()=>{
+const ld=document.getElementById('loader');ld.style.opacity='0';
+setTimeout(()=>{ld.style.display='none';document.getElementById('menu').style.display='flex'},350);
+},200);
+}else{
+document.getElementById('llist.forEach(it=>{
+const p=it.p,s=p.s;
+if(it.t==='o'){
+ctx.fillStyle=md.wl;ctx.fillRect(p.x-22*s,p.y-75*s,44*s,75*s);
+ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(p.x,p.y-75*s,22*s,75*s);
+}else if(it.t==='c'){
+ctx.fillStyle=md.cr;ctx.shadowColor=md.cr;ctx.shadowBlur=15;
+ctx.beginPath();ctx.moveTo(p.x,p.y-18*s);ctx.lineTo(p.x+12*s,p.y);ctx.lineTo(p.x,p.y+18*s);ctx.lineTo(p.x-12*s,p.y);ctx.closePath();ctx.fill();
+ctx.shadowBlur=0;
+}else if(it.t==='pt'){
+ctx.strokeStyle=st.open?'#2ecc71':'#e74c3c';ctx.lineWidth=8*s;
+ctx.beginPath();ctx.arc(p.x,p.y-42*s,34*s,0,Math.PI*2);ctx.stroke();
+if(st.open){ctx.fillStyle='rgba(46,204,113,.35)';ctx.fill()}
+}else if(it.t==='m'){drawMonster(p,it.m,now)}
+else if(it.t==='h'){drawHero(p,now)}
+});
+
+// غبار الجري
+for(let i=dusts.length-1;i>=0;i--){
+const d=dusts.at(i);d.life-=dt*2.4;d.x+=d.vx*dt;d.y+=d.vy*dt;
+const dp=proj(d.x,d.y,4);
+if(dp&&d.life>0){ctx.fillStyle=d.sp?`rgba(241,196,15,${d.life*.7})`:`rgba(220,220,220,${d.life*.6})`;ctx.beginPath();ctx.arc(dp.x,dp.y,5*dp.s*d.life,0,Math.PI*2);ctx.fill()}
+if(d.life<=0)dusts.splice(i,1);
+}
+
+// سهم إرشادي للبوابة عند فتحها
+if(st.open&&st.play){
+const ang=Math.atan2(ptl.x-plr.x,ptl.y-plr.y)+camYaw;
+ctx.save();ctx.translate(W/2,125);ctx.rotate(ang);
+ctx.fillStyle='#2ecc71';ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(14,12);ctx.lineTo(0,5);ctx.lineTo(-14,12);ctx.closePath();ctx.fill();
+ctx.restore();
+}
+}
+
+function hud(){
+document.getElementById('hpb').style.width=st.hp+'%';document.getElementById('hpt').textContent=Math.ceil(st.hp)+'%';
+document.getElementById('stb').style.width=st.stm+'%';document.getElementById('stt').textContent=Math.ceil(st.stm)+'%';
+document.getElementById('mlvl').textContent=`MAP ${st.m+1} / 8 • LEVEL ${st.l} / 10`;
+document.getElementById('rcnt').textContent=`${st.rc} / ${st.rr}`;document.getElementById('sc').textContent=st.sc;
+}
+
+function finish(won){
+st.over=true;st.play=false;localStorage.setItem('te_sc',st.sc);
+document.getElementById('fsc').textContent=st.sc;
+const nb=document.getElementById('nextBtn');
+if(won){
+document.getElementById('esub').textContent='MISSION COMPLETE';document.getElementById('etitle').textContent='نجحت في الهروب!';document.getElementById('etitle').style.color='#2ecc71';
+nb.textContent=st.l<10?`المستوى التالي (${st.l+1} / 10)`:'الماب التالي';
+}else{
+document.getElementById('esub').textContent='CAUGHT BY THE GUARDIAN';document.getElementById('etitle').textContent='أمسك بك الحارس!';document.getElementById('etitle').style.color='#e74c3c';
+nb.textContent='إعادة المحاولة';
+}
+document.getElementById('end').style.display='flex';
+}
+
+document.getElementById('startBtn').onclick=()=>{sfx.init();document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='block';build(st.m,st.l);st.play=true};
+document.getElementById('menuBtn').onclick=()=>{st.play=false;document.getElementById('hud').style.display='none';document.getElementById('menu').style.display='flex'};
+document.getElementById('backBtn').onclick=()=>{document.getElementById('end').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('menu').style.display='flex'};
+document.getElementById('nextBtn').onclick=()=>{sfx.init();document.getElementById('end').style.display='none';if(st.hp>0){if(st.l<10)st.l++;else{st.l=1;st.m=(st.m+1)%MAPS.length}}build(st.m,st.l);st.play=true};
+
+build(0,1);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+fill').style.width=pct+'%';
